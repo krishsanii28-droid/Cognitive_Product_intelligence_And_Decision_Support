@@ -1,0 +1,67 @@
+# Cognitive Product Intelligence & Decision Support Platform
+
+A chat assistant for product managers. Five AI agents analyse whatever datasets you load. They use a knowledge
+graph, semantic vector search (GraphRAG) and predictive models, and Google Gemini writes the answers.
+
+## Setup
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+copy .env.example .env      # then put your GEMINI_API_KEY in .env
+python app.py               # open http://localhost:5000
+```
+
+The first start downloads the embedding model (about 90 MB). Without a Gemini key, the app still works and replies
+with each agent's analytical report instead of a conversational answer.
+
+## Using it
+
+1. Open **Data sources** and drop in any CSV, TSV, JSON, JSONL or Excel files. The app detects each column's meaning
+   (review text, rating, date, customer, product, brand, price, revenue, churn…) and the dataset kind. If the
+   detection is wrong, use **Edit mapping**.
+2. Optionally pick **Our brand** in the top bar. Competitor comparisons and recommendations are then made relative
+   to that brand.
+3. Choose an agent from the dropdown under the message box (or **Auto** to let the agents collaborate) and ask.
+   Each answer includes charts and a collapsible **Sources & GraphRAG reasoning** panel with the retrieved evidence
+   and knowledge-graph paths.
+
+Large files (for example the Amazon `All_Beauty` dumps) can be registered without uploading:
+
+```powershell
+python manage.py add "All_Beauty.jsonl 2" meta_All_Beauty.jsonl
+python manage.py list
+```
+
+They are parsed on the next server start. Each file is sampled to `MAX_ROWS` rows, and rows that join with other
+loaded datasets are kept first.
+
+## Dataset kinds
+
+| Kind | Detected when the file has… | Used by |
+|---|---|---|
+| reviews | free text (+ rating / customer / product / date) | Customer Voice, Trends, churn proxy |
+| products | product or brand + price / rating / rating count / market share | Competitor Intelligence |
+| sales | date + revenue / units / active customers / churn rate | Forecasting |
+| customers | one row per customer with a churn label | Forecasting (churn model) |
+| trends | trend / keyword + volume / impact / date | Market Trend |
+| generic | anything else | GraphRAG retrieval and graph links |
+
+## Architecture
+
+| Component | Implementation |
+|---|---|
+| Ingestion & schema detection | `ingest.py`: format sniffing, reservoir sampling, column-role and dataset-kind inference |
+| Sentiment | VADER on review text (a dataset's own sentiment column is used if present) |
+| Product features | The dataset's feature/category column, or KMeans on embeddings with c-TF-IDF labels |
+| Embeddings / vector DB | sentence-transformers `all-MiniLM-L6-v2` + FAISS (`vector_store.py`) |
+| Knowledge graph | In-memory NetworkX graph: Customer, Review, Product, Brand, Feature, Trend, Period (`graph_store.py`) |
+| GraphRAG | Vector retrieval + entity linking + 2-hop graph expansion + reasoning paths (`graphrag.py`) |
+| Forecasting | Prophet and XGBoost, backtested on held-out months and combined with inverse-error weights (`forecasting.py`) |
+| Churn | XGBoost classifier on a labelled customer file, or on a behavioural proxy built from review activity |
+| Agents | Customer Voice, Competitor Intelligence, Market Trend, Forecasting, Recommendation + coordinator (`agents.py`) |
+| LLM | Google Gemini with streamed answers (`llm.py`) |
+| UI | Flask + server-sent events, ChatGPT-style chat (`templates/`, `static/`) |
+
+Run the tests with `python -m unittest test_app -v`. The previous version of the code is kept in `legacy/`.

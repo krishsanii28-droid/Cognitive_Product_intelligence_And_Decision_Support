@@ -1,0 +1,46 @@
+[
+    {
+        "trend": "Low-Code Integrations",
+        "date": "2026-07-01",
+        "keywords": [
+            "low-code",
+            "no-code",
+            "integration"
+        ],
+        "volume": 12500,
+        "impact": 8
+    },
+    {
+        "trend": "Privacy-First Analytics",
+        "date": "2026-07-15",
+        "keywords": [
+            "GDPR",
+            "privacy",
+            "zero-knowledge"
+        ],
+        "volume": 9800,
+        "impact": 9
+    },
+    {
+        "trend": "Generative Reporting",
+        "date": "2026-08-01",
+        "keywords": [
+            "AI report",
+            "LLM dashboard",
+            "conversational analytics"
+        ],
+        "volume": 24000,
+        "impact": 10
+    },
+    {
+        "trend": "Real-Time Collaboration",
+        "date": "2026-08-10",
+        "keywords": [
+            "multiplayer edit",
+            "live feed",
+            "team spaces"
+        ],
+        "volume": 11200,
+        "impact": 7
+    }
+]

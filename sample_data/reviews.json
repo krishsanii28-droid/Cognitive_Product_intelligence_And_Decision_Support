@@ -1,0 +1,74 @@
+[
+    {
+        "id": 1,
+        "customer": "Alice Smith",
+        "feature": "User Interface",
+        "rating": 5,
+        "text": "The new layout is extremely clean and intuitive. I can find everything in two clicks!",
+        "sentiment": 0.95,
+        "date": "2026-08-01"
+    },
+    {
+        "id": 2,
+        "customer": "Bob Jones",
+        "feature": "API Performance",
+        "rating": 2,
+        "text": "API response times have degraded signficantly since the last release. High latency on query endpoints.",
+        "sentiment": -0.65,
+        "date": "2026-08-03"
+    },
+    {
+        "id": 3,
+        "customer": "Charlie Brown",
+        "feature": "Pricing",
+        "rating": 3,
+        "text": "Decent feature set, but the tier changes make it expensive for small startups.",
+        "sentiment": -0.1,
+        "date": "2026-08-04"
+    },
+    {
+        "id": 4,
+        "customer": "David Miller",
+        "feature": "User Interface",
+        "rating": 4,
+        "text": "Good visuals but sometimes sluggish on mobile browsers. Desktop version is superb.",
+        "sentiment": 0.5,
+        "date": "2026-08-05"
+    },
+    {
+        "id": 5,
+        "customer": "Eva Green",
+        "feature": "Integrations",
+        "rating": 5,
+        "text": "Slack and Teams integrations work flawlessly. Huge time saver for our product team.",
+        "sentiment": 0.9,
+        "date": "2026-08-06"
+    },
+    {
+        "id": 6,
+        "customer": "Frank Castle",
+        "feature": "Customer Support",
+        "rating": 1,
+        "text": "Waited 3 days for a simple ticket resolution. Support team was unresponsive.",
+        "sentiment": -0.85,
+        "date": "2026-08-07"
+    },
+    {
+        "id": 7,
+        "customer": "Grace Hopper",
+        "feature": "API Performance",
+        "rating": 5,
+        "text": "Webhooks are incredibly reliable. Rebuilt our ingestion pipeline on top of them.",
+        "sentiment": 0.8,
+        "date": "2026-08-08"
+    },
+    {
+        "id": 8,
+        "customer": "Henry Cavill",
+        "feature": "Security",
+        "rating": 4,
+        "text": "SAML and SSO authentication setups are easy to configure, though documentation could be cleaner.",
+        "sentiment": 0.4,
+        "date": "2026-08-09"
+    }
+]

@@ -1,0 +1,34 @@
+[
+    {
+        "competitor": "Synthetix Corp",
+        "product": "SyncSuite Pro",
+        "price": 120,
+        "main_feature": "AI-Powered Autocompletion",
+        "rating": 4.2,
+        "market_share": 25.0
+    },
+    {
+        "competitor": "Acuity Analytics",
+        "product": "Acuity PM",
+        "price": 85,
+        "main_feature": "Advanced Cohort Analysis",
+        "rating": 3.9,
+        "market_share": 18.5
+    },
+    {
+        "competitor": "NexusFlow",
+        "product": "NexusFlow Prime",
+        "price": 150,
+        "main_feature": "Real-time Stream Integration",
+        "rating": 4.6,
+        "market_share": 12.0
+    },
+    {
+        "competitor": "Self (Our Platform)",
+        "product": "Cognitive Intel Suite",
+        "price": 99,
+        "main_feature": "Multi-agent Reasoning & GraphRAG",
+        "rating": 4.4,
+        "market_share": 15.5
+    }
+]

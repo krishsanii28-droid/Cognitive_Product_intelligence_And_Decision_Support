@@ -1,0 +1,86 @@
+[
+    {
+        "month": "2025-09",
+        "revenue": 45000,
+        "units_sold": 450,
+        "active_customers": 400,
+        "churn_rate": 0.035
+    },
+    {
+        "month": "2025-10",
+        "revenue": 48000,
+        "units_sold": 480,
+        "active_customers": 420,
+        "churn_rate": 0.03
+    },
+    {
+        "month": "2025-11",
+        "revenue": 52000,
+        "units_sold": 520,
+        "active_customers": 450,
+        "churn_rate": 0.028
+    },
+    {
+        "month": "2025-12",
+        "revenue": 50000,
+        "units_sold": 500,
+        "active_customers": 460,
+        "churn_rate": 0.045
+    },
+    {
+        "month": "2026-01",
+        "revenue": 55000,
+        "units_sold": 550,
+        "active_customers": 490,
+        "churn_rate": 0.025
+    },
+    {
+        "month": "2026-02",
+        "revenue": 58000,
+        "units_sold": 580,
+        "active_customers": 520,
+        "churn_rate": 0.022
+    },
+    {
+        "month": "2026-03",
+        "revenue": 62000,
+        "units_sold": 620,
+        "active_customers": 550,
+        "churn_rate": 0.02
+    },
+    {
+        "month": "2026-04",
+        "revenue": 60000,
+        "units_sold": 600,
+        "active_customers": 560,
+        "churn_rate": 0.038
+    },
+    {
+        "month": "2026-05",
+        "revenue": 65000,
+        "units_sold": 650,
+        "active_customers": 600,
+        "churn_rate": 0.024
+    },
+    {
+        "month": "2026-06",
+        "revenue": 70000,
+        "units_sold": 700,
+        "active_customers": 640,
+        "churn_rate": 0.021
+    },
+    {
+        "month": "2026-07",
+        "revenue": 72000,
+        "units_sold": 720,
+        "active_customers": 670,
+        "churn_rate": 0.019
+    },
+    {
+        "month": "2026-08",
+        "revenue": 75000,
+        "units_sold": 750,
+        "active_customers": 700,
+        "churn_rate": 0.018
+    }
+]

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Product Intelligence Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="logo-text">
+                    <h1>Cognitive</h1>
+                    <span>Product Intelligence</span>
+                </div>
+            </div>
+            
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</button>
+{#                <button class="nav-btn" data-tab="agents"><i class="fa-solid fa-users-gear"></i> Agent Collaboration</button>#}
+{#                <button class="nav-btn" data-tab="graphrag"><i class="fa-solid fa-diagram-project"></i> GraphRAG Search</button>#}
+{#                <button class="nav-btn" data-tab="upload"><i class="fa-solid fa-cloud-arrow-up"></i> Data Upload</button>#}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot pulse-green"></span>
+                    <span>GraphRAG Engine Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h2>Decision Support Studio</h2>
+                    <p>Cognitive modeling combining Multi-Agent systems, Vector similarity & Neo4j knowledge graphs</p>
+                </div>
+                <div class="header-right">
+                    <button id="run-pipeline-btn" class="glow-btn"><i class="fa-solid fa-play"></i> Run Cognitive Analysis</button>
+                </div>
+            </header>
+
+            <!-- Tab Content: Dashboard -->
+            <div id="tab-dashboard" class="tab-pane active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon teal"><i class="fa-solid fa-face-smile"></i></div>
+                        <div class="kpi-details">
+                            <h3>Sentiment Average</h3>
+                            <div class="kpi-value" id="kpi-sentiment">--</div>
+                            <p class="kpi-subtext">Customer feedback index</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon emerald"><i class="fa-solid fa-chart-simple"></i></div>
+                        <div class="kpi-details">
+                            <h3>Monthly Growth</h3>
+                            <div class="kpi-value" id="kpi-revenue-trend">--</div>
+                            <p class="kpi-subtext">Predicted revenue trend</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon purple"><i class="fa-solid fa-user-minus"></i></div>
+                        <div class="kpi-details">
+                            <h3>Active Cust. / Churn</h3>
+                            <div class="kpi-value" id="kpi-customers">--</div>
+                            <p class="kpi-subtext">Prophet model projection</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon amber"><i class="fa-solid fa-tags"></i></div>
+                        <div class="kpi-details">
+                            <h3>Market Premium</h3>
+                            <div class="kpi-value" id="kpi-pricing">--</div>
+                            <p class="kpi-subtext">Our price vs competitor avg</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Forecast Chart Card -->
+                    <div class="chart-card glassmorphic-panel lg-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-area"></i> Revenue & Growth Projections (XGBoost/Prophet Simulation)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="forecastChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Competitor Card -->
+                    <div class="chart-card glassmorphic-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-ranking-star"></i> Market Share & Rating Matrix</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="competitorChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid bottom-grid">
+                    <!-- Strategic Recommendations -->
+                    <div class="glassmorphic-panel lg-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-lightbulb"></i> Actionable Strategic Recommendations</h3>
+                        </div>
+                        <div class="recommendations-container" id="recommendation-list">
+                            <div class="loading-placeholder">Click 'Run Cognitive Analysis' to synthesize recommendations...</div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Feedback Breakdown -->
+                    <div class="glassmorphic-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-comments"></i> Key Pain Points & Strengths</h3>
+                        </div>
+                        <div class="pain-points-container">
+                            <div class="pain-section">
+                                <h4><i class="fa-solid fa-triangle-exclamation color-red"></i> Product Pain Points</h4>
+                                <ul id="pain-list" class="badge-list">
+                                    <li class="empty-list">No data loaded</li>
+                                </ul>
+                            </div>
+                            <div class="pain-section mt-4">
+                                <h4><i class="fa-solid fa-circle-check color-green"></i> Product Strengths</h4>
+                                <ul id="strength-list" class="badge-list">
+                                    <li class="empty-list">No data loaded</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Agent Collaboration -->
+            <div id="tab-agents" class="tab-pane">
+                <div class="agents-layout">
+                    <!-- Agents Deck -->
+                    <div class="agents-deck">
+                        <div class="agent-profile active-agent" id="prof-voice">
+                            <div class="agent-avatar teal"><i class="fa-solid fa-volume-high"></i></div>
+                            <div class="agent-info">
+                                <h4>Customer Voice Agent</h4>
+                                <span>Sentiment & Pain Points</span>
+                            </div>
+                        </div>
+                        <div class="agent-profile" id="prof-competitor">
+                            <div class="agent-avatar cyan"><i class="fa-solid fa-chess"></i></div>
+                            <div class="agent-info">
+                                <h4>Competitor Intel Agent</h4>
+                                <span>Market Share & Benchmarks</span>
+                            </div>
+                        </div>
+                        <div class="agent-profile" id="prof-trend">
+                            <div class="agent-avatar purple"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <div class="agent-info">
+                                <h4>Market Trend Agent</h4>
+                                <span>Macro Signals & Search Index</span>
+                            </div>
+                        </div>
+                        <div class="agent-profile" id="prof-forecast">
+                            <div class="agent-avatar emerald"><i class="fa-solid fa-calculator"></i></div>
+                            <div class="agent-info">
+                                <h4>Forecasting Agent</h4>
+                                <span>XGBoost & Prophet Modeler</span>
+                            </div>
+                        </div>
+                        <div class="agent-profile" id="prof-rec">
+                            <div class="agent-avatar amber"><i class="fa-solid fa-award"></i></div>
+                            <div class="agent-info">
+                                <h4>Recommendation Agent</h4>
+                                <span>Strategic Decision Synthesis</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat / Analysis Timeline -->
+                    <div class="agent-timeline glassmorphic-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-comments-dollar"></i> Live Multi-Agent Workspace Feed</h3>
+                        </div>
+                        <div class="timeline-feed" id="timeline-messages">
+                            <div class="timeline-empty-state">
+                                <i class="fa-solid fa-users-viewfinder"></i>
+                                <p>Multi-Agent reasoning workspace is dormant. Click "Run Cognitive Analysis" to execute cooperation loops.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: GraphRAG Search -->
+            <div id="tab-graphrag" class="tab-pane">
+                <div class="graphrag-layout">
+                    <!-- Control Query Panel -->
+                    <div class="query-panel glassmorphic-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-keyboard"></i> Explainable Conversational Q&A</h3>
+                        </div>
+                        <div class="query-input-wrapper">
+                            <input type="text" id="rag-query-input" placeholder="Ask about feature latency, competitor pricing, or user security..." value="Explain API latency complaints and competitor alternatives">
+                            <button id="submit-query-btn" class="glow-btn">Query Engine</button>
+                        </div>
+                        <div class="suggested-queries">
+                            <span>Suggestions:</span>
+                            <button class="suggest-btn">API gateway routing latency</button>
+                            <button class="suggest-btn">pricing advantage or premium</button>
+                            <button class="suggest-btn">low-code integration trends</button>
+                        </div>
+                    </div>
+
+                    <!-- Output Panel -->
+                    <div class="graphrag-output-grid">
+                        <!-- Agent Discussion -->
+                        <div class="glassmorphic-panel">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-quote-left"></i> Cognitive Synthesis Response</h3>
+                            </div>
+                            <div class="rag-response-box" id="rag-synthesis">
+                                <p class="placeholder-text">Submit a query above to see multi-agent GraphRAG reasoning...</p>
+                            </div>
+                        </div>
+
+                        <!-- Graph Path & Vector Matches -->
+                        <div class="glassmorphic-panel">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-route"></i> GraphRAG Explainability Path</h3>
+                            </div>
+                            <div class="rag-path-box" id="rag-paths">
+                                <p class="placeholder-text">Lineage tracing showing connections between vectors and knowledge graph nodes...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Graph Visualization -->
+                    <div class="glassmorphic-panel mt-4">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-network-wired"></i> Knowledge Graph Visualization</h3>
+                        </div>
+                        <div class="kg-visualizer-container">
+                            <canvas id="kg-canvas" width="800" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Upload Data -->
+            <div id="tab-upload" class="tab-pane">
+                <div class="upload-layout">
+                    <div class="glassmorphic-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-invoice-dollar"></i> Upload Custom Product Dataset</h3>
+                        </div>
+                        <div class="upload-intro">
+                            <p>Upload JSON files to replace the database. Make sure your JSON files follow the structure shown in the schemas below. After placing or uploading files, they will be parsed and re-indexed by the Vector database and Neo4j graph model instantly.</p>
+                        </div>
+
+                        <div class="upload-forms-grid">
+                            <div class="upload-card">
+                                <h4>Customer Reviews</h4>
+                                <p>File: <code>reviews.json</code></p>
+                                <form class="upload-form" data-type="reviews">
+                                    <input type="file" name="file" accept=".json" required>
+                                    <button type="submit" class="upload-btn"><i class="fa-solid fa-upload"></i> Upload & Re-index</button>
+                                </form>
+                            </div>
+                            <div class="upload-card">
+                                <h4>Competitor Pricing</h4>
+                                <p>File: <code>competitors.json</code></p>
+                                <form class="upload-form" data-type="competitors">
+                                    <input type="file" name="file" accept=".json" required>
+                                    <button type="submit" class="upload-btn"><i class="fa-solid fa-upload"></i> Upload & Re-index</button>
+                                </form>
+                            </div>
+                            <div class="upload-card">
+                                <h4>Market Trends</h4>
+                                <p>File: <code>trends.json</code></p>
+                                <form class="upload-form" data-type="trends">
+                                    <input type="file" name="file" accept=".json" required>
+                                    <button type="submit" class="upload-btn"><i class="fa-solid fa-upload"></i> Upload & Re-index</button>
+                                </form>
+                            </div>
+                            <div class="upload-card">
+                                <h4>Sales & Customer Churn</h4>
+                                <p>File: <code>sales.json</code></p>
+                                <form class="upload-form" data-type="sales">
+                                    <input type="file" name="file" accept=".json" required>
+                                    <button type="submit" class="upload-btn"><i class="fa-solid fa-upload"></i> Upload & Re-index</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="system-controls mt-6">
+                            <h4>System Recovery</h4>
+                            <p>Reset the environment to remove custom uploads and restore default databases.</p>
+                            <button id="reset-system-btn" class="danger-btn"><i class="fa-solid fa-rotate-left"></i> Reset Datasets to Default</button>
+                        </div>
+                    </div>
+
+                    <!-- Schemas Box -->
+                    <div class="glassmorphic-panel mt-4">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-code"></i> Expected JSON Schemas</h3>
+                        </div>
+                        <div class="schema-tabs-container">
+                            <div class="schema-tabs">
+                                <button class="schema-tab active" data-schema="reviews">reviews.json</button>
+                                <button class="schema-tab" data-schema="competitors">competitors.json</button>
+                                <button class="schema-tab" data-schema="trends">trends.json</button>
+                                <button class="schema-tab" data-schema="sales">sales.json</button>
+                            </div>
+                            <pre class="schema-code-block" id="schema-viewer">Loading schema...</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

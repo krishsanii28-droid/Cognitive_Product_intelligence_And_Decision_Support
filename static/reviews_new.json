@@ -1,0 +1,74 @@
+[
+    {
+        "id": 1,
+        "customer": "Alice Smith",
+        "feature": "Smell",
+        "rating": 5,
+        "text": "This spray is really nice. It smells really good, goes on really fine, and does the trick. I will say it feels like you need a lot of it though to get the texture I want. I have a lot of hair, medium thickness. I am comparing to other brands with yucky chemicals so Im gonna stick with this. Try it!",
+        "sentiment": 0.85,
+        "date": "2026-08-01"
+    },
+    {
+        "id": 2,
+        "customer": "Bob Jones",
+        "feature": "Smell",
+        "rating": 4,
+        "text": "This product does what I need it to do, I just wish it was odorless or had a soft coconut smell. Having my head smell like an orange coffee is offputting. (granted, I did know the smell was described but I was hoping it would be light)",
+        "sentiment": -0.1,
+        "date": "2026-08-03"
+    },
+    {
+        "id": 3,
+        "customer": "Charlie Brown",
+        "feature": "Smell",
+        "rating": 5,
+        "text": "Smells good, feels great!",
+        "sentiment": -0.1,
+        "date": "2026-08-04"
+    },
+    {
+        "id": 4,
+        "customer": "David Miller",
+        "feature": "Feel",
+        "rating": 1,
+        "text": "Felt synthetic",
+        "sentiment": -0.6,
+        "date": "2026-08-05"
+    },
+    {
+        "id": 5,
+        "customer": "Eva Green",
+        "feature": "Overall",
+        "rating": 5,
+        "text": "Love it",
+        "sentiment": 0.95,
+        "date": "2026-08-06"
+    },
+    {
+        "id": 6,
+        "customer": "Frank Castle",
+        "feature": "Color",
+        "rating": 4,
+        "text": "The polish was quiet thick and did not apply smoothly. I let dry overnight before adding a second coat since it was so thick.",
+        "sentiment": -0.7,
+        "date": "2026-08-07"
+    },
+    {
+        "id": 7,
+        "customer": "Grace Hopper",
+        "feature": "Overall",
+        "rating": 5,
+        "text": "Great for many tasks.  I purchased these for makeup removal.  No makeup on your washcloths.  Disposable, so great for travel.  Soft.  Absorbant.",
+        "sentiment": 0.85,
+        "date": "2026-08-08"
+    },
+    {
+        "id": 8,
+        "customer": "Henry Cavill",
+        "feature": "Security",
+        "rating": 3,
+        "text": "These were lightweight and soft but much too small for my liking. I would have preferred two of these together to make one loc. For that reason I will not be repurchasing.",
+        "sentiment": -0.2,
+        "date": "2026-08-09"
+    }
+]

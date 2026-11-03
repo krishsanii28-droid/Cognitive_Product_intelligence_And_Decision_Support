@@ -1,0 +1,25 @@
+# Secrets
+.env
+
+# Virtual environments
+.venv/
+venv/
+venv2/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+.vscode/
+
+# Large datasets (download separately, see README)
+All_Beauty.jsonl*
+meta_All_Beauty.jsonl
+
+# Runtime data: cache, chat history, uploads, processed files
+data/
+
+# Local check scripts and results
+_claude_checks/
