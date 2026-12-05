@@ -279,6 +279,8 @@ class PlatformTest(unittest.TestCase):
     def test_routing(self):
         self.assertEqual(self.coord.route('forecast revenue next quarter')[0], 'forecast')
         self.assertIn('competitor', self.coord.route('how is our pricing versus competitors'))
+        # A single-topic question in Auto mode still gets a team answer
+        self.assertEqual(self.coord.route("What are customers' biggest complaints?"), ['voice', 'recommendation'])
 
 
 if __name__ == '__main__':

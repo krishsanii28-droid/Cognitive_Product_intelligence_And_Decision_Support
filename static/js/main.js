@@ -156,7 +156,6 @@ function addUserMessage(text, agentKey) {
     el.querySelector('.edit-q').addEventListener('click', () => {
         input.value = text;
         input.dispatchEvent(new Event('input'));
-        if (agentKey && $(`#agent-select option[value="${agentKey}"]`)) { $('#agent-select').value = agentKey; updateAgentIcon(); }
         input.focus();
     });
     $('#messages').appendChild(el);
@@ -219,7 +218,7 @@ function finishMessage(el, answer) {
     const fu = followUps(meta, el.dataset.question || '');
     el.querySelector('.followups').innerHTML = fu.length ? `<span class="fu-label">Ask next</span>` + fu.map(([q, a]) => {
         const ag = agentByKey(a) || {};
-        return `<button class="followup" data-q="${escapeHtml(q)}" data-agent="${a}" title="${escapeHtml(ag.name || '')}"><i class="fa-solid ${ag.icon || 'fa-arrow-right'}"></i> ${escapeHtml(q)}</button>`;
+        return `<button class="followup" data-q="${escapeHtml(q)}" data-agent="${a}" title="Ask this; the right agents are picked automatically"><i class="fa-solid ${ag.icon || 'fa-arrow-right'}"></i> ${escapeHtml(q)}</button>`;
     }).join('') : '';
     foot.classList.remove('hidden');
 }
@@ -227,9 +226,8 @@ document.addEventListener('click', async (e) => {
     const fu = e.target.closest('.followup');
     if (fu) {
         if (state.streaming || state.kbState !== 'ready') return toast('Wait for the current answer to finish', true);
-        $('#agent-select').value = fu.dataset.agent;
-        updateAgentIcon();
-        sendMessage(fu.dataset.q, fu.dataset.agent);
+        // Auto routing picks the agents; the dropdown keeps the user's own choice
+        sendMessage(fu.dataset.q, 'auto');
         return;
     }
     const btn = e.target.closest('.msg-actions [data-act]');
@@ -628,9 +626,9 @@ $('#composer').addEventListener('submit', async (e) => {
 document.addEventListener('click', (e) => {
     const s = e.target.closest('.suggestion');
     if (!s || state.streaming || state.kbState !== 'ready') return;
-    $('#agent-select').value = s.dataset.agent;
+    $('#agent-select').value = 'auto';
     updateAgentIcon();
-    sendMessage(s.querySelector('span').textContent, s.dataset.agent);
+    sendMessage(s.querySelector('span').textContent, 'auto');
 });
 
 function progressHtml(meta, secs) {

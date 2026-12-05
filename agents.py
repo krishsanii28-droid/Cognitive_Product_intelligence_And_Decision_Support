@@ -653,7 +653,8 @@ class AgentCoordinator:
         chosen = [k for k, s in sorted(scores.items(), key=lambda kv: -kv[1]) if s > 0]
         if not chosen:
             return ['voice', 'competitor', 'trend', 'forecast', 'recommendation']
-        if len(chosen) > 1 and 'recommendation' not in chosen:
+        # Auto mode is a team answer: the Recommendation agent always turns the findings into actions
+        if 'recommendation' not in chosen:
             chosen.append('recommendation')
         return chosen
 
