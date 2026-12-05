@@ -5,6 +5,7 @@ on arbitrary input. Run with:  python -m unittest test_app -v
 """
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -250,13 +251,64 @@ class PlatformTest(unittest.TestCase):
         self.assertEqual(set(brand_chart['labels']), {'Lumina', 'Verdant'})
         # Values are computed from the reviews, not invented
         rv = self.kb.reviews
-        col = 'rating' if 'rating' in brand_chart['title'].lower() else 'sentiment'
-        for label, value in zip(brand_chart['labels'], brand_chart['datasets'][0]['data']):
-            self.assertAlmostEqual(value, round(rv.loc[rv['brand'] == label, col].mean(), 2), places=2)
+        if 'rating' in brand_chart['title'].lower():
+            for label, value in zip(brand_chart['labels'], brand_chart['datasets'][0]['data']):
+                self.assertAlmostEqual(value, round(rv.loc[rv['brand'] == label, 'rating'].mean(), 2), places=2)
+        else:
+            # Stacked % positive / neutral / negative, each counted from the reviews
+            self.assertTrue(brand_chart.get('stacked') and brand_chart.get('percent'))
+            pos, neu, neg = (d['data'] for d in brand_chart['datasets'])
+            for i, label in enumerate(brand_chart['labels']):
+                s = rv.loc[rv['brand'] == label, 'sentiment']
+                self.assertAlmostEqual(pos[i], round((s > 0.05).mean() * 100, 1), places=1)
+                self.assertAlmostEqual(neg[i], round((s < -0.05).mean() * 100, 1), places=1)
+                self.assertAlmostEqual(pos[i] + neu[i] + neg[i], 100, places=0)
+                self.assertEqual(brand_chart['counts'][i], len(s))
+
+    def test_topics_have_readable_names_and_details(self):
+        info = self.kb.topic_info
+        self.assertTrue(info)
+        self.assertEqual(set(info), set(self.kb.reviews['topic'].dropna().unique()))
+        names = list(info)
+        self.assertEqual(len(names), len(set(names)))
+        rv = self.kb.reviews
+        for name, t in info.items():
+            self.assertTrue(t['description'])
+            self.assertTrue(t['name_source'] in ('keywords', 'closest topic in the built-in list', 'dataset column')
+                            or t['name_source'].startswith('Gemini'), t['name_source'])
+            g = rv[rv['topic'] == name]
+            self.assertEqual(t['reviews'], len(g))
+            self.assertAlmostEqual(t['positive_share'], (g['sentiment'] > 0.05).mean(), places=2)
+            self.assertAlmostEqual(t['negative_share'], (g['sentiment'] < -0.05).mean(), places=2)
+            texts = [' '.join(str(x).split()) for x in g['full_text']]
+            for ex in t['examples']:   # typical reviews are real reviews of that group
+                self.assertTrue(any(x.startswith(ex[:60]) for x in texts), ex)
+            negs = [' '.join(str(x).split()) for x in g.loc[g['sentiment'] < -0.05, 'full_text']]
+            for ex in t['complaints']:  # complaints are real negative reviews of that group
+                self.assertTrue(any(x.startswith(ex[:60]) for x in negs), ex)
+
+    def test_topic_names_without_llm_are_unique(self):
+        from topic_names import group_stats
+        rv = pd.DataFrame({'full_text': ['smells lovely, like fresh flowers all day', 'nice scent that lasts for hours',
+                                         'too pricey for such a small bottle', 'cheap and good, would buy again',
+                                         'great value for the money spent'],
+                           'topic': ['smell / scent', 'smell / scent', 'price / value', 'price / value', 'price / value'],
+                           'sentiment': [0.6, 0.4, -0.5, 0.3, 0.0], 'rating': [5, 4, 2, 4, 3],
+                           'brand': ['A', 'A', 'B', 'B', 'A']})
+        vecs = np.eye(5, 4, dtype='float32')
+        stats = {g['key']: g for g in group_stats(rv, vecs, ['smell / scent', 'price / value'])}
+        price = stats['price / value']
+        self.assertEqual(price['terms'], ['price', 'value'])
+        self.assertEqual(price['reviews'], 3)
+        self.assertAlmostEqual(price['positive_share'], 1 / 3, places=3)
+        self.assertAlmostEqual(price['negative_share'], 1 / 3, places=3)
+        self.assertAlmostEqual(stats['smell / scent']['share'], 0.4, places=3)
+        self.assertEqual(price['top_brands'][0], {'brand': 'B', 'reviews': 2})
+        self.assertTrue(set(price['examples']) <= set(rv['full_text']))
 
     def test_charts_follow_named_feature_over_time(self):
         topic = self.kb.reviews['topic'].value_counts().index[0]
-        term = topic.split(' / ')[0].lower()
+        term = max(re.findall(r'[a-z]{3,}', topic.lower()), key=len)
         charts, plan = self._charts(f'How has {term} sentiment changed over time?')
         self.assertIn(topic, plan['features'])
         lines = [c for c in charts if c['type'] == 'line' and c.get('source') == 'question']

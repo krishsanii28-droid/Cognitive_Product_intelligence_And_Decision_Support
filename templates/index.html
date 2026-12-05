@@ -26,6 +26,7 @@
         <div class="chat-list-label">Conversations</div>
         <nav class="chat-list" id="chat-list"></nav>
         <div class="sidebar-footer">
+            <button class="side-btn" id="topics-btn" title="See the review topics: what each group is, how customers feel, typical reviews"><i class="fa-solid fa-layer-group"></i> Review topics explained</button>
             <button class="side-btn" id="open-data-btn"><i class="fa-solid fa-database"></i> Data sources</button>
             <div class="status" id="status-box">
                 <div class="status-row"><span class="dot" id="kb-dot"></span><span id="kb-status">Connecting…</span></div>
@@ -109,6 +110,16 @@
             <button class="icon-btn" data-modal="close" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="modal-canvas"></div>
+    </div>
+</div>
+
+<div class="modal hidden" id="topic-modal" role="dialog" aria-modal="true" aria-label="Review topic">
+    <div class="modal-box topic-box">
+        <div class="modal-head">
+            <div><h3 class="modal-title">Review topic</h3></div>
+            <button class="icon-btn" data-modal="close" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="topic-body"></div>
     </div>
 </div>
 

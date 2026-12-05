@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 import forecasting
-from charts import ChartPlanner, forecast_chart
+from charts import ChartPlanner, feeling_spec, feelings, forecast_chart
 from graph_store import norm
 from graphrag import GraphRAGEngine
 
@@ -98,6 +98,7 @@ class CustomerVoiceAgent(Agent):
         for topic, g in rv.groupby('topic'):
             topics.append({'feature': topic, 'reviews': int(len(g)), 'share': _r(len(g) / n),
                            'avg_sentiment': _r(g['sentiment'].mean()), 'avg_rating': _r(g['rating'].mean(), 2),
+                           'positive_share': _r((g['sentiment'] > 0.05).mean()),
                            'negative_share': _r((g['sentiment'] < -0.05).mean()),
                            'neg_quotes': [_quote(t) for t in g.nsmallest(2, 'sentiment')['full_text']],
                            'pos_quotes': [_quote(t) for t in g.nlargest(1, 'sentiment')['full_text']]})
@@ -128,28 +129,27 @@ class CustomerVoiceAgent(Agent):
             'feature_source': kb.topic_source, 'features': [{k: v for k, v in t.items() if 'quotes' not in k} for t in top],
             'pain_points': pains[:5], 'pain_points_are_relative': relative, 'strengths': strengths[:5],
             'sentiment_by_month': monthly,
-            'charts': [{
-                'type': 'bar', 'title': 'Average sentiment by product feature',
-                'labels': [t['feature'] for t in top], 'datasets': [{'label': 'Avg sentiment (-1..1)',
-                                                                     'data': [t['avg_sentiment'] for t in top]}],
-                'signed': True}],
+            'charts': [{**feeling_spec('How customers feel about each topic', [t['feature'] for t in top],
+                                       feelings(rv, 'topic').loc[[t['feature'] for t in top]],
+                                       f"{scope} · {n:,} reviews · click a bar to read typical reviews",
+                                       topic_axis=True), 'source': 'agent'}],
         }
 
     def report(self, f):
         if not f.get('available'):
             return f"**Customer Voice:** {f['reason']}"
-        lines = [f"**Customer Voice** ({f['reviews']:,} {f['scope']}): average sentiment **{f['avg_sentiment']}** "
-                 f"({_pct(f['positive_share'])} positive, {_pct(f['negative_share'])} negative)"
+        lines = [f"**Customer Voice** ({f['reviews']:,} {f['scope']}): **{_pct(f['positive_share'])} positive**, "
+                 f"{_pct(f['negative_share'])} negative"
                  + (f", average rating **{f['avg_rating']}/{f['rating_scale']}**." if f['avg_rating'] else '.')]
         label = 'Relative weak spots' if f['pain_points_are_relative'] else 'Pain points'
         lines.append(f'\n**{label}:**')
         for p in f['pain_points']:
-            lines.append(f"- **{p['feature']}**: {p['reviews']} reviews, sentiment {p['avg_sentiment']}, "
-                         f"{_pct(p['negative_share'])} negative. _\"{p['neg_quotes'][0]}\"_")
+            lines.append(f"- **{p['feature']}**: {p['reviews']} reviews, {_pct(p['negative_share'])} negative, "
+                         f"{_pct(p['positive_share'])} positive. _\"{p['neg_quotes'][0]}\"_")
         if f['strengths']:
             lines.append('\n**Strengths:**')
             for s in f['strengths'][:3]:
-                lines.append(f"- **{s['feature']}**: sentiment {s['avg_sentiment']} across {s['reviews']} reviews.")
+                lines.append(f"- **{s['feature']}**: {_pct(s['positive_share'])} positive across {s['reviews']} reviews.")
         return '\n'.join(lines)
 
 
@@ -351,9 +351,16 @@ class MarketTrendAgent(Agent):
                     out['available'] = True
                     allm = out['rising_features'] + out['falling_features'][::-1]
                     if allm:
-                        out['charts'].append({'type': 'bar', 'title': 'Feature momentum (change in share of reviews, pts)',
-                                              'horizontal': True, 'signed': True, 'labels': [m['feature'] for m in allm],
-                                              'datasets': [{'label': 'Change (pts)', 'data': [m['change_pts'] for m in allm]}]})
+                        out['charts'].append({
+                            'type': 'bar', 'horizontal': True, 'grouped': True, 'percent': True, 'topic_axis': True,
+                            'title': 'Which topics customers talk about more or less: % of reviews, earlier vs recent',
+                            'labels': [m['feature'] for m in allm],
+                            'datasets': [{'label': f"Earlier (to {out['window']['recent_from']})", 'color': '#64748b',
+                                          'data': [round(m['earlier_share'] * 100, 1) for m in allm]},
+                                         {'label': f"Recent ({out['window']['recent_from']} to {out['window']['recent_to']})",
+                                          'color': '#38bdf8', 'data': [round(m['recent_share'] * 100, 1) for m in allm]}],
+                            'subtitle': f"{len(recent):,} recent vs {len(past):,} earlier reviews · topics whose share "
+                                        f"changed by at least 1 point"})
         if out['external_trends'] and not out['charts']:
             ts = out['external_trends'][:8]
             out['charts'].append({'type': 'bar', 'title': 'Market trends by impact', 'horizontal': True,

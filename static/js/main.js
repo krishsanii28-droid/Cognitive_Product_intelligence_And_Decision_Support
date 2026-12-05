@@ -60,7 +60,7 @@ async function pollStatus() {
         $('#llm-status').textContent = s.llm.available ? `Gemini · ${s.llm.model}` : 'Gemini not configured (report mode)';
         updateSendButton();
         renderSummary(s);
-        if (prev !== 'ready' && s.state === 'ready') { loadSettings(); loadDatasets(); }
+        if (prev !== 'ready' && s.state === 'ready') { loadSettings(); loadDatasets(); loadTopics(); }
         if (s.state === 'building' || (prev === 'building' && s.state !== 'building')) loadDatasets();
         setTimeout(pollStatus, s.state === 'building' ? 1500 : 6000);
     } catch (e) {
@@ -289,7 +289,7 @@ function metaLine(s) {
 function nodePill(n) {
     if (!n) return '';
     const stats = Object.entries(n.stats || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ');
-    return `<span class="node node-${escapeHtml(n.type)}" title="${escapeHtml(n.type + (stats ? ' · ' + stats : ''))}"><i>${escapeHtml(n.type)}</i> ${escapeHtml(n.label)}${stats ? `<small>${escapeHtml(stats)}</small>` : ''}</span>`;
+    return `<span class="node node-${escapeHtml(n.type)}" data-label="${escapeHtml(n.label)}" title="${escapeHtml(n.type + (stats ? ' · ' + stats : ''))}"><i>${escapeHtml(n.type)}</i> ${escapeHtml(n.label)}${stats ? `<small>${escapeHtml(stats)}</small>` : ''}</span>`;
 }
 function renderChain(chain, nodes, hops) {
     let html = nodePill(nodes[chain[0]]);
@@ -438,6 +438,75 @@ document.addEventListener('click', (e) => {
     hideCitePop();
 });
 
+/* ---------------- Review topics: what each group is ---------------- */
+async function loadTopics() {
+    try {
+        const data = await api('/api/topics');
+        state.topics = Object.fromEntries((data.topics || []).map((t) => [t.name, t]));
+        state.topicList = data.topics || [];
+    } catch { state.topics = {}; state.topicList = []; }
+}
+function pct(x) { return x === null || x === undefined ? '–' : Math.round(x * 100) + '%'; }
+function topicCard(t, full = true) {
+    const neutral = Math.max(0, 1 - t.positive_share - t.negative_share);
+    const bar = `<div class="feel-bar" title="${pct(t.positive_share)} positive · ${pct(neutral)} neutral · ${pct(t.negative_share)} negative">
+        <span class="p" style="width:${t.positive_share * 100}%"></span><span class="u" style="width:${neutral * 100}%"></span><span class="n" style="width:${t.negative_share * 100}%"></span></div>`;
+    const head = `<div class="topic-head"><h4>${escapeHtml(t.name)}</h4><span class="muted">${t.reviews.toLocaleString()} reviews · ${pct(t.share)} of all</span></div>
+        <div class="topic-desc">${escapeHtml(t.description || '')}</div>
+        ${bar}<div class="feel-legend"><span class="p">${pct(t.positive_share)} positive</span><span class="n">${pct(t.negative_share)} negative</span>${t.avg_rating ? `<span>★ ${t.avg_rating} average rating</span>` : ''}</div>`;
+    if (!full) return `<button class="topic-card" data-topic="${escapeHtml(t.name)}">${head}</button>`;
+    return `<div class="topic-card open">${head}
+        <h5>Keywords that define this group</h5><div class="kw">${t.terms.map((k) => `<span class="chip">${escapeHtml(k)}</span>`).join(' ')}</div>
+        ${t.top_brands.length ? `<h5>Brands most reviewed here</h5><div class="kw">${t.top_brands.map((b) => `<span class="chip">${escapeHtml(b.brand)} · ${b.reviews}</span>`).join(' ')}</div>` : ''}
+        <h5>Typical reviews in this group</h5>${t.examples.slice(0, 3).map((e) => `<blockquote>${escapeHtml(e)}</blockquote>`).join('')}
+        ${(t.complaints || []).length ? `<h5>What unhappy customers say</h5>${t.complaints.map((e) => `<blockquote class="neg">${escapeHtml(e)}</blockquote>`).join('')}` : ''}
+        <div class="topic-note"><i class="fa-solid fa-circle-info"></i> Reviews were grouped automatically by meaning. The name was ${escapeHtml(
+            t.name_source === 'keywords' ? 'made from its keywords'
+                : t.name_source === 'dataset column' ? 'taken from your dataset'
+                : (t.name_source || '').startsWith('Gemini') ? 'suggested by ' + t.name_source + ' from typical reviews'
+                : 'matched to the closest everyday shopping topic')}; the numbers are counted from the reviews.</div>
+        <button class="followup" data-ask-topic="${escapeHtml(t.name)}"><i class="fa-solid fa-comments"></i> Ask what customers say about this</button>
+    </div>`;
+}
+async function openTopic(name) {
+    if (!state.topics || !state.topics[name]) await loadTopics();
+    const t = state.topics[name];
+    if (!t) return toast(`"${name}" is not a review topic`, true);
+    const m = $('#topic-modal');
+    m.querySelector('.modal-title').textContent = 'Review topic';
+    m.querySelector('.topic-body').innerHTML = topicCard(t, true);
+    m.classList.remove('hidden');
+}
+async function openTopicList() {
+    await loadTopics();
+    const m = $('#topic-modal');
+    m.querySelector('.modal-title').textContent = 'What customers talk about';
+    m.querySelector('.topic-body').innerHTML = `<p class="topic-intro">Reviews are grouped automatically by what they are about. Each group has a name, how customers feel about it, and typical reviews. Click a group to open it.</p>
+        <div class="topic-grid">${(state.topicList || []).map((t) => topicCard(t, false)).join('')}</div>`;
+    m.classList.remove('hidden');
+}
+function closeTopicModal() { $('#topic-modal').classList.add('hidden'); }
+$('#topic-modal').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-topic]');
+    if (card) return openTopic(card.dataset.topic);
+    const ask = e.target.closest('[data-ask-topic]');
+    if (ask) {
+        closeTopicModal();
+        if (state.streaming || state.kbState !== 'ready') return toast('Wait for the current answer to finish', true);
+        return sendMessage(`What do customers say about ${ask.dataset.askTopic}?`, 'auto');
+    }
+    if (e.target.id === 'topic-modal' || e.target.closest('[data-modal="close"]')) closeTopicModal();
+});
+$('#topics-btn').addEventListener('click', openTopicList);
+// Feature pills in evidence paths open the topic too
+document.addEventListener('click', (e) => {
+    const pill = e.target.closest('.node-Feature');
+    if (pill && !e.target.closest('.cite-pop') && state.topics) {
+        const label = pill.dataset.label;
+        if (label && state.topics[label]) openTopic(label);
+    }
+});
+
 /* ---------------- Charts ---------------- */
 function buildChart(spec) {
     const card = document.createElement('div');
@@ -550,22 +619,52 @@ function chartConfig(spec) {
         if (spec.counts && !Array.isArray(spec.counts[0])) {
             config.options.plugins.tooltip = { callbacks: { footer: (items) => { const c = spec.counts[items[0].dataIndex]; return c !== undefined ? `based on ${Number(c).toLocaleString()} ${countLabel}` : ''; } } };
         }
+        config.options.plugins.tooltip = config.options.plugins.tooltip || {};
+        config.options.plugins.tooltip.callbacks = config.options.plugins.tooltip.callbacks || {};
     } else {
-        const grouped = spec.grouped || spec.datasets.length > 1;
+        const grouped = spec.grouped || spec.stacked || spec.datasets.length > 1;
+        const dim = (c, i) => (spec.highlight && spec.highlight.some(Boolean) && !spec.highlight[i] ? c + '55' : c);
         const datasets = spec.datasets.map((d, di) => {
             let colors;
-            if (grouped) colors = PALETTE[di % PALETTE.length];
-            else colors = d.data.map((v, i) => {
-                const base = spec.signed ? (v < 0 ? '#ef4444' : '#10b981') : PALETTE[0];
-                return spec.highlight && spec.highlight.some(Boolean) && !spec.highlight[i] ? base + '55' : base;
-            });
-            return { ...d, backgroundColor: colors, borderRadius: 4, maxBarThickness: 28 };
+            if (d.color) colors = d.data.map((v, i) => dim(d.color, i));
+            else if (grouped) colors = PALETTE[di % PALETTE.length];
+            else colors = d.data.map((v, i) => dim(spec.signed ? (v < 0 ? '#ef4444' : '#10b981') : PALETTE[0], i));
+            return { ...d, backgroundColor: colors, borderRadius: spec.stacked ? 0 : 4, maxBarThickness: 28 };
         });
         const tick = (n) => function (v) { const l = this.getLabelForValue ? this.getLabelForValue(v) : v; return typeof l === 'string' && l.length > n ? l.slice(0, n - 2) + '…' : l; };
+        const valueAxis = spec.horizontal ? 'x' : 'y';
+        const scales = { x: { ticks: { font: { size: 11 }, callback: tick(22) } }, y: { ticks: { font: { size: 11 }, callback: tick(26) } } };
+        if (spec.stacked) { scales.x.stacked = true; scales.y.stacked = true; }
+        if (spec.percent) {
+            scales[valueAxis].ticks = { font: { size: 11 }, callback: (v) => v + '%' };
+            if (spec.stacked) scales[valueAxis].max = 100;
+            tooltip.callbacks.label = (item) => `${item.dataset.label}: ${item.raw}%`;
+        }
         config = { type: 'bar',
             data: { labels: spec.labels, datasets },
             options: { maintainAspectRatio: false, indexAxis: spec.horizontal ? 'y' : 'x', plugins: { legend: grouped ? legend : { display: false }, tooltip },
-                scales: { x: { ticks: { font: { size: 11 }, callback: tick(22) } }, y: { ticks: { font: { size: 11 }, callback: tick(26) } } } } };
+                scales } };
+    }
+    if (spec.percent && spec.type === 'line') {
+        const ax = spec.dual_axis ? 'y1' : 'y';
+        config.options.scales = config.options.scales || {};
+        config.options.scales[ax] = { ...(config.options.scales[ax] || {}), ticks: { callback: (v) => v + '%' } };
+    }
+    if (spec.topic_axis) {
+        // Clicking a bar (or its label row) opens that review topic: what it is, typical reviews, numbers
+        config.options.onClick = (evt, elements, chart) => {
+            let idx = elements.length ? elements[0].index : null;
+            if (idx === null) {
+                const axis = chart.scales[spec.horizontal ? 'y' : 'x'];
+                const pos = spec.horizontal ? evt.y : evt.x;
+                const v = axis.getValueForPixel(pos);
+                if (v !== undefined && v !== null && v >= 0 && v < spec.labels.length) idx = Math.round(v);
+            }
+            if (idx !== null) openTopic(spec.labels[idx]);
+        };
+        config.options.onHover = (evt, elements, chart) => { chart.canvas.style.cursor = elements.length ? 'pointer' : 'default'; };
+        const old = config.options.plugins.tooltip.callbacks.footer;
+        config.options.plugins.tooltip.callbacks.footer = (items) => [old ? old(items) : '', 'Click to see what this topic is'].filter(Boolean);
     }
     return config;
 }
@@ -593,7 +692,8 @@ document.addEventListener('keydown', (e) => {
     const typing = e.target.closest('input, textarea, select, [contenteditable]');
     if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); input.focus(); }
     if (e.key === 'Escape') {
-        if (!$('#chart-modal').classList.contains('hidden')) closeChartModal();
+        if (!$('#topic-modal').classList.contains('hidden')) closeTopicModal();
+        else if (!$('#chart-modal').classList.contains('hidden')) closeChartModal();
         else if (!$('#drawer').classList.contains('hidden')) openDrawer(false);
         hideCitePop();
     }

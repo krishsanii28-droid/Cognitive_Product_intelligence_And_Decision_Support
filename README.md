@@ -36,6 +36,14 @@ with each agent's analytical report instead of a conversational answer.
      distributions, …) and its focus: brands and features named in it or linked by GraphRAG. Every value is computed
      from the loaded data; groups with fewer than 3 reviews are left out, and each chart's subtitle says what it is
      filtered to and how many records it rests on. Charts marked *overview* are an agent's unfiltered default.
+   - **Review topics you can read** (`topic_names.py`). Reviews are grouped by meaning (KMeans on embeddings).
+     Each group gets a plain-English name and a one-sentence description. Gemini writes them in one cached request
+     when a key is set; otherwise each group is matched to the closest topic in a built-in list of everyday
+     shopping topics. Sentiment is shown as **% positive / neutral / negative reviews** instead of a −1..1 score,
+     and trends as **% of reviews earlier vs recently**. Click a topic bar in a chart, a Feature pill in an evidence
+     path, or **Review topics explained** in the sidebar to see what a group is: its keywords, size, % positive and
+     negative, average rating, top brands, typical reviews and what unhappy customers say. Every number in it is
+     counted from the reviews.
 
 Large files (for example the Amazon `All_Beauty` dumps) can be registered without uploading:
 

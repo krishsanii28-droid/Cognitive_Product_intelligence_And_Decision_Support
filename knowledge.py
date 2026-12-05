@@ -77,11 +77,13 @@ class KnowledgeBase:
         self.datasets = []
         self.built_at = None
         self.notes = []
+        self.topic_info = {}
 
     # ------------------------------------------------------------------
     # Build
     # ------------------------------------------------------------------
-    def build(self, entries, progress=lambda msg: None):
+    def build(self, entries, progress=lambda msg: None, llm=None):
+        """Build everything. `llm` (optional) is used once to give the review groups readable names."""
         self.datasets = [e for e in entries if e['status'] == 'ready']
         progress('Loading datasets')
         frames = {k: [] for k in ingest.KINDS}
@@ -98,6 +100,7 @@ class KnowledgeBase:
         self.generic_sets = frames['generic']
         progress('Discovering product features (topic modelling)')
         self._build_topics(progress)
+        self._name_topics(llm, progress)
         progress('Building knowledge graph')
         self._build_graph()
         progress('Building vector index')
@@ -262,6 +265,21 @@ class KnowledgeBase:
             'neg_share': groups['sentiment'].apply(lambda s: (s < -0.05).mean()).values,
         })
         self.topics['feature_id'] = ['feature:' + norm(l) for l in self.topics['label']]
+
+    def _name_topics(self, llm, progress):
+        """Replace keyword labels ("Price / Expected / Cute") with readable names before the graph and the
+        index are built, so every chart, path and answer uses them. Keeps the details of each group."""
+        import topic_names
+        self.topic_info = {}
+        if self.topics.empty:
+            return
+        progress('Naming review groups')
+        info = topic_names.name_topics(self, llm, progress)
+        mapping = {k: v['name'] for k, v in info.items()}
+        self.reviews['topic'] = self.reviews['topic'].map(lambda t: mapping.get(t, t))
+        self.topics['label'] = self.topics['label'].map(lambda t: mapping.get(t, t))
+        self.topics['feature_id'] = ['feature:' + norm(l) for l in self.topics['label']]
+        self.topic_info = {v['name']: v for v in info.values()}
 
     def _review_vectors(self, progress=lambda msg: None):
         if getattr(self, '_rv_vecs', None) is None:

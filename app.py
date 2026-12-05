@@ -102,7 +102,7 @@ class Engine:
             self.kb, self.coordinator = None, None
             self.state = {'state': 'empty', 'message': 'No datasets loaded yet. Upload a file to begin.'}
             return
-        kb = KnowledgeBase().build(entries, progress=self._progress)
+        kb = KnowledgeBase().build(entries, progress=self._progress, llm=self.llm)
         self.kb = kb
         self.coordinator = AgentCoordinator(kb, self.llm, load_settings)
         # Warm the agent analyses so the first chat answer is fast
@@ -144,6 +144,16 @@ def agents():
     return jsonify([{'key': 'auto', 'name': 'Auto (all agents collaborate)', 'icon': 'fa-wand-magic-sparkles',
                      'description': 'Routes your question to the right specialist agents'}] +
                    [{'key': c.key, 'name': c.name, 'icon': c.icon, 'description': c.description} for c in AGENT_CLASSES])
+
+
+@app.route('/api/topics')
+def topics():
+    """The review groups with their readable names, typical reviews and sentiment split."""
+    kb = engine.kb
+    if not kb:
+        return jsonify({'topics': [], 'source': None})
+    items = sorted(kb.topic_info.values(), key=lambda t: -t['reviews'])
+    return jsonify({'topics': items, 'source': kb.topic_source})
 
 
 @app.route('/api/settings', methods=['GET', 'POST'])

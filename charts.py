@@ -18,6 +18,7 @@ import pandas as pd
 import forecasting
 
 MIN_GROUP = 3        # minimum reviews behind any bar / point
+POS, NEG = 0.05, -0.05   # a review counts as positive / negative beyond these sentiment scores
 MAX_CHARTS = 4
 
 INTENTS = {
@@ -45,6 +46,25 @@ def detect_intents(question):
 
 def _r(x, n=3):
     return None if x is None or pd.isna(x) else round(float(x), n)
+
+
+def feelings(df, by):
+    """% positive / % negative reviews and the review count per group."""
+    d = df.assign(_p=(df['sentiment'] > POS).astype(float), _n=(df['sentiment'] < NEG).astype(float))
+    g = d.groupby(by).agg(pos=('_p', 'mean'), neg=('_n', 'mean'), size=('_p', 'size'))
+    return g
+
+
+def feeling_spec(title, labels, g, subtitle, highlight=None, topic_axis=False):
+    """Stacked bar: how many reviews in each group are positive, neutral, negative (in %)."""
+    pos = [round(float(x) * 100, 1) for x in g['pos']]
+    neg = [round(float(x) * 100, 1) for x in g['neg']]
+    return {'type': 'bar', 'horizontal': True, 'stacked': True, 'percent': True, 'title': title,
+            'labels': labels, 'counts': [int(x) for x in g['size']], 'highlight': highlight, 'topic_axis': topic_axis,
+            'datasets': [{'label': 'Positive', 'color': '#10b981', 'data': pos},
+                         {'label': 'Neutral', 'color': '#64748b', 'data': [round(100 - a - b, 1) for a, b in zip(pos, neg)]},
+                         {'label': 'Negative', 'color': '#ef4444', 'data': neg}],
+            'subtitle': subtitle, 'source': 'question'}
 
 
 def _short(label, n=40):
@@ -107,18 +127,20 @@ class ChartPlanner:
                 'products': named['Product'], 'trends': named['Trend'], 'focus_brand': settings.get('focus_brand'),
                 'review_brands': review_brands}
 
-    @staticmethod
-    def _feature_terms(question, topics):
-        """Features whose label terms appear in the question. Clustered features are labelled with their top
-        terms ("Scent / Smell / Soap"), so "scent" names that feature. Returns the best-matching features."""
+    def _feature_terms(self, question, topics):
+        """Review groups whose name or keywords appear in the question. A group named "Scent & Fragrance"
+        (keywords scent, smell, soap) is named by "scent"; the keywords count less the later they rank."""
         from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
         words = set(re.findall(r'[a-z]{3,}', question.lower())) - ENGLISH_STOP_WORDS
-        words |={w[:-2] for w in words if w.endswith('es')} | {w[:-1] for w in words if w.endswith('s')}
+        words |= {w[:-2] for w in words if w.endswith('es')} | {w[:-1] for w in words if w.endswith('s')}
+        info = getattr(self.kb, 'topic_info', {}) or {}
         scores = {}
         for t in topics:
-            terms = [x.strip().lower() for x in re.split(r'[/,|]', str(t)) if x.strip()]
-            # earlier terms describe the cluster best
-            score = sum(1.0 / (i + 1) for i, term in enumerate(terms) if term in words)
+            name_words = set(re.findall(r'[a-z]{3,}', str(t).lower())) - ENGLISH_STOP_WORDS
+            terms = [x.lower() for x in (info.get(t, {}).get('terms') or
+                                         [x.strip() for x in re.split(r'[/,|]', str(t)) if x.strip()])]
+            score = sum(1.0 for w in name_words if w in words)
+            score += sum(1.0 / (i + 1) for i, term in enumerate(terms) if term in words and term not in name_words)
             if score:
                 scores[t] = score
         if not scores:
@@ -150,7 +172,7 @@ class ChartPlanner:
         rv = self._subset(brands=focus['brands'][:1] if len(focus['brands']) == 1 else None)
         if rv.empty:
             return None
-        g = rv.groupby('topic')['sentiment'].agg(['mean', 'size'])
+        g = feelings(rv, 'topic')
         g = g[g['size'] >= MIN_GROUP]
         if g.empty:
             return None
@@ -159,14 +181,11 @@ class ChartPlanner:
         order = chosen + rest[:max(0, limit - len(chosen))]
         g = g.loc[order]
         scope = focus['brands'][0] if len(focus['brands']) == 1 else 'all brands'
-        sub = f"{scope} · {int(g['size'].sum()):,} reviews"
+        sub = f"{scope} · {int(g['size'].sum()):,} reviews · click a bar to read typical reviews"
         if chosen:
-            sub += f" · highlighted: features {focus['feature_basis']}"
-        return {'type': 'bar', 'title': f'Average sentiment by product feature ({scope})', 'signed': True,
-                'labels': [str(i) for i in g.index], 'counts': [int(x) for x in g['size']],
-                'highlight': [i in chosen for i in g.index],
-                'datasets': [{'label': 'Avg sentiment (-1..1)', 'data': [_r(x) for x in g['mean']]}],
-                'subtitle': sub, 'source': 'question'}
+            sub += f" · highlighted: topics {focus['feature_basis']}"
+        return feeling_spec(f'How customers feel about each topic ({scope})', [str(i) for i in g.index], g, sub,
+                            highlight=[i in chosen for i in g.index], topic_axis=True)
 
     def brand_metric(self, brands, metric='rating'):
         """Brands side by side on review rating / sentiment, or on catalogue rating when the reviews
@@ -178,15 +197,20 @@ class ChartPlanner:
         if not rv.empty:
             sub = rv[rv['brand'].isin(brands)]
             col = 'rating' if metric == 'rating' and sub['rating'].notna().any() else 'sentiment'
+            if col == 'sentiment':
+                g = feelings(sub.dropna(subset=['brand']), 'brand')
+                g = g[g['size'] >= MIN_GROUP].reindex([b for b in brands if b in g.index]).dropna()
+                if len(g) >= 2:
+                    return feeling_spec('How customers feel about each brand', list(g.index), g,
+                                        f"{len(g)} brands · {int(g['size'].sum()):,} reviews")
+                return self.brand_catalogue(brands) or None
             g = sub.dropna(subset=[col]).groupby('brand')[col].agg(['mean', 'size'])
             g = g[g['size'] >= MIN_GROUP].reindex([b for b in brands if b in g.index]).dropna()
         if len(g) < 2:
             return self.brand_catalogue(brands) or None
-        title = 'Average review rating by brand' if col == 'rating' else 'Average review sentiment by brand'
-        return {'type': 'bar', 'title': title, 'signed': col == 'sentiment',
+        return {'type': 'bar', 'title': 'Average review rating by brand (out of 5 stars)',
                 'labels': list(g.index), 'counts': [int(x) for x in g['size']],
-                'datasets': [{'label': 'Avg rating' if col == 'rating' else 'Avg sentiment',
-                              'data': [_r(x, 2) for x in g['mean']]}],
+                'datasets': [{'label': 'Avg stars', 'data': [_r(x, 2) for x in g['mean']]}],
                 'subtitle': f"{len(g)} brands · {int(g['size'].sum()):,} reviews", 'source': 'question'}
 
     def brand_catalogue(self, brands):
@@ -211,7 +235,7 @@ class ChartPlanner:
         if rv.empty or not brands or not features:
             return None
         sub = rv[rv['brand'].isin(brands) & rv['topic'].isin(features)]
-        g = sub.groupby(['topic', 'brand'])['sentiment'].agg(['mean', 'size'])
+        g = feelings(sub, ['topic', 'brand'])
         g = g[g['size'] >= MIN_GROUP]
         present = [b for b in brands if b in g.index.get_level_values('brand')]
         feats = [f for f in features if f in g.index.get_level_values('topic')]
@@ -219,20 +243,19 @@ class ChartPlanner:
             return None
         if len(feats) == 1:
             f = feats[0]
-            rows = [(b, g.loc[(f, b)]) for b in present if (f, b) in g.index]
-            return {'type': 'bar', 'signed': True, 'title': f"Sentiment on '{_short(f, 40)}' by brand",
-                    'labels': [b for b, _ in rows], 'counts': [int(r['size']) for _, r in rows],
-                    'datasets': [{'label': 'Avg sentiment (-1..1)', 'data': [_r(r['mean']) for _, r in rows]}],
-                    'subtitle': f"{int(sum(r['size'] for _, r in rows)):,} reviews of this feature · "
-                                f"brands with <{MIN_GROUP} such reviews omitted", 'source': 'question'}
+            rows = g.xs(f, level='topic').reindex([b for b in present if (f, b) in g.index])
+            return feeling_spec(f"How customers feel about '{_short(f, 40)}', by brand", list(rows.index), rows,
+                                f"{int(rows['size'].sum()):,} reviews on this topic · brands with <{MIN_GROUP} "
+                                f"such reviews omitted")
         datasets, counts = [], []
         for b in present:
-            datasets.append({'label': b, 'data': [_r(g.loc[(f, b), 'mean']) if (f, b) in g.index else None for f in feats]})
+            datasets.append({'label': b, 'data': [round(float(g.loc[(f, b), 'pos']) * 100, 1) if (f, b) in g.index
+                                                  else None for f in feats]})
             counts.append([int(g.loc[(f, b), 'size']) if (f, b) in g.index else 0 for f in feats])
-        return {'type': 'bar', 'grouped': True, 'signed': True,
-                'title': 'Sentiment on ' + ', '.join(f"'{_short(f, 28)}'" for f in feats) + ' by brand',
+        return {'type': 'bar', 'grouped': True, 'percent': True, 'topic_axis': True,
+                'title': '% positive reviews on ' + ', '.join(f"'{_short(f, 28)}'" for f in feats) + ', by brand',
                 'labels': feats, 'datasets': datasets, 'counts': counts,
-                'subtitle': f"{int(g['size'].sum()):,} reviews · brand-feature pairs with <{MIN_GROUP} reviews left blank",
+                'subtitle': f"{int(g['size'].sum()):,} reviews · brand-topic pairs with <{MIN_GROUP} reviews left blank",
                 'source': 'question'}
 
     def price_vs_rating(self, brands):
@@ -278,22 +301,24 @@ class ChartPlanner:
                 for f in features[:4]:
                     cnt = base[base['topic'] == f].groupby(per[base['topic'] == f]).size().reindex(total.index, fill_value=0)
                     datasets.append({'label': _short(f, 40), 'data': [_r(c / t * 100, 1) for c, t in zip(cnt, total)]})
-                out.append({'type': 'line', 'title': f"Share of reviews mentioning the feature over time ({scope}, %)",
-                            'labels': [str(p) for p in total.index], 'datasets': datasets, 'multi': True,
+                out.append({'type': 'line', 'title': f"% of all reviews that are about this topic ({scope})",
+                            'labels': [str(p) for p in total.index], 'datasets': datasets, 'multi': True, 'percent': True,
                             'counts': [int(t) for t in total],
                             'subtitle': f"{'Quarterly' if freq == 'Q' else 'Monthly'} · {int(total.sum()):,} reviews · "
-                                        f"features {focus['feature_basis']}", 'source': 'question'})
+                                        f"topics {focus['feature_basis']}", 'source': 'question'})
                 sent = []
                 for f in features[:4]:
                     s = base[base['topic'] == f]
-                    g = s.groupby(per[base['topic'] == f])['sentiment'].agg(['mean', 'size']).reindex(total.index)
+                    g = feelings(s, per[base['topic'] == f]).reindex(total.index)
                     sent.append({'label': _short(f, 40),
-                                 'data': [_r(m) if n >= MIN_GROUP else None for m, n in zip(g['mean'], g['size'].fillna(0))]})
+                                 'data': [_r(p_ * 100, 1) if n >= MIN_GROUP else None
+                                          for p_, n in zip(g['pos'], g['size'].fillna(0))]})
                 if any(v is not None for d in sent for v in d['data']):
-                    out.append({'type': 'line', 'title': f'Feature sentiment over time ({scope})', 'multi': True,
+                    out.append({'type': 'line', 'title': f'% positive reviews on this topic over time ({scope})',
+                                'multi': True, 'percent': True,
                                 'labels': [str(p) for p in total.index], 'datasets': sent,
-                                'subtitle': f"Average sentiment per {'quarter' if freq == 'Q' else 'month'}; "
-                                            f"periods with <{MIN_GROUP} reviews of a feature left blank",
+                                'subtitle': f"Per {'quarter' if freq == 'Q' else 'month'}; "
+                                            f"periods with <{MIN_GROUP} reviews on a topic left blank",
                                 'source': 'question'})
         elif len(brands) >= 2:
             sub = dated[dated['brand'].isin(brands)]
@@ -311,13 +336,13 @@ class ChartPlanner:
             months = base['date'].dt.to_period('M').nunique() or 1
             freq = self._period(len(base) / months)
             per = base['date'].dt.to_period(freq)
-            g = base.groupby(per)['sentiment'].agg(['mean', 'size'])
+            g = feelings(base, per)
             g = g[g['size'] >= MIN_GROUP]
             if len(g) >= 3:
-                out.append({'type': 'line', 'multi': True, 'title': f'Review volume and sentiment over time ({scope})',
+                out.append({'type': 'line', 'multi': True, 'title': f'Number of reviews and % positive over time ({scope})',
                             'labels': [str(p) for p in g.index], 'dual_axis': True,
                             'datasets': [{'label': 'Reviews', 'data': [int(x) for x in g['size']]},
-                                         {'label': 'Avg sentiment', 'data': [_r(x) for x in g['mean']], 'axis': 'y1'}],
+                                         {'label': '% positive', 'data': [_r(x * 100, 1) for x in g['pos']], 'axis': 'y1'}],
                             'subtitle': f"{'Quarterly' if freq == 'Q' else 'Monthly'} · {int(g['size'].sum()):,} reviews",
                             'source': 'question'})
         return out
