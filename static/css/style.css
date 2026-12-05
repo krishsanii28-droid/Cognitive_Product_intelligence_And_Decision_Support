@@ -194,3 +194,57 @@ details.sources[open] summary { border-bottom: 1px solid var(--border); }
     .charts { grid-template-columns: 1fr; }
     .msg.user .bubble { max-width: 90%; }
 }
+
+/* ---------- Charts: question-specific subtitles and badges ---------- */
+.chart-card h4 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chart-sub { font-size: 11.5px; color: var(--text-3); margin: -4px 0 8px; }
+.chart-badge { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+.chart-badge.q { border-color: rgba(56, 189, 248, .5); color: var(--accent); }
+
+/* ---------- Inline citations and evidence paths ---------- */
+.cite { display: inline-block; font: 600 11px/1.4 var(--font); padding: 0 6px; margin: 0 1px; border-radius: 6px; vertical-align: 1px;
+    background: rgba(56, 189, 248, .14); color: var(--accent); border: 1px solid rgba(56, 189, 248, .35); cursor: pointer; }
+.cite:hover { background: rgba(56, 189, 248, .28); }
+.cite.agent { background: rgba(245, 158, 11, .12); color: var(--amber); border-color: rgba(245, 158, 11, .35); }
+.cite.agent:hover { background: rgba(245, 158, 11, .25); }
+.cite.missing { background: rgba(239, 68, 68, .12); color: var(--red); border-color: rgba(239, 68, 68, .45); text-decoration: line-through; }
+.cite-pop { position: fixed; z-index: 60; max-height: 70vh; overflow: auto; background: var(--bg-sidebar); border: 1px solid var(--border-strong);
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--text-2); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 8px; }
+.cite-pop.hidden { display: none; }
+.cite-pop .pop-head { color: var(--text); }
+.cite-pop .pop-head b { color: var(--accent); }
+.cite-pop .pop-foot { font-size: 11px; color: var(--text-3); }
+.cite-pop .markdown { font-size: 13px; }
+.warn { color: #fca5a5; }
+.ok { color: #6ee7b7; }
+.muted { color: var(--text-3); }
+.citation-check:empty { display: none; }
+.citation-check > div { font-size: 12.5px; padding: 6px 10px; border-radius: 8px; background: var(--bg-input); }
+.snippet { padding: 8px 10px; border-radius: 8px; transition: background .4s; }
+.snippet.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { background: rgba(56, 189, 248, .25); } 100% { background: transparent; } }
+.snippet-head { display: flex; align-items: center; gap: 6px; }
+.snippet-text { color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.snippet .meta span b, .cite-pop .meta span b { margin: 0; color: var(--text-3); font-weight: 600; }
+.cited-badge { margin-left: auto; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--emerald); border: 1px solid rgba(16, 185, 129, .4); border-radius: 999px; padding: 0 6px; }
+.cited-badge.hidden { display: none; }
+.evidence-path { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.ep-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.rel { font: 10.5px ui-monospace, Consolas, monospace; color: var(--text-3); }
+.node { display: inline-flex; flex-direction: column; font-size: 12px; color: var(--text); background: var(--bg-input); border: 1px solid var(--border);
+    border-left: 3px solid var(--text-3); border-radius: 6px; padding: 2px 7px; max-width: 100%; overflow-wrap: anywhere; }
+.node i { font-style: normal; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+.node small { font-size: 10.5px; color: var(--text-3); }
+.node-Feature { border-left-color: var(--teal); }
+.node-Brand { border-left-color: var(--cyan); }
+.node-Product { border-left-color: var(--accent-2); }
+.node-Review { border-left-color: var(--amber); }
+.node-Customer { border-left-color: var(--text-3); }
+.node-Trend { border-left-color: var(--purple); }
+.chip.node-Feature, .chip.node-Brand, .chip.node-Product, .chip.node-Trend { border-left-width: 3px; }
+.seed-path { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.supports { font-size: 12px; }
+/* Let chart cards shrink with the window (a canvas sized at a wider width otherwise forces overflow) */
+.charts { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.chart-card { min-width: 0; }

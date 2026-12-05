@@ -126,7 +126,7 @@ async function openChat(id) {
         else {
             const el = addAssistantMessage(m.agent);
             applyMeta(el, m.meta || {});
-            el.querySelector('.markdown').innerHTML = renderMarkdown(m.content);
+            renderAnswer(el, m.content);
         }
     }
     box.scrollTop = box.scrollHeight;
@@ -163,56 +163,254 @@ function addAssistantMessage(agentKey) {
     return el;
 }
 function applyMeta(el, meta) {
+    el._meta = meta;
     if (meta.agents) el.querySelector('.agent-chips').innerHTML = meta.agents.map((n) => `<span class="chip">${escapeHtml(n)}</span>`).join('');
     const chartsEl = el.querySelector('.charts');
+    chartsEl.innerHTML = '';
     (meta.charts || []).forEach((spec) => chartsEl.appendChild(buildChart(spec)));
-    if ((meta.sources && meta.sources.length) || (meta.paths && meta.paths.length)) {
-        const d = document.createElement('details');
-        d.className = 'sources';
-        d.innerHTML = `<summary><i class="fa-solid fa-diagram-project"></i> Sources & GraphRAG reasoning
-                (${(meta.sources || []).length} snippets, ${(meta.paths || []).length} graph paths)</summary>
-            <div class="sources-body">
-                ${meta.entities && meta.entities.length ? `<div><h5>Graph entities reached</h5>${meta.entities.map((e) => `<span class="chip">${escapeHtml(e)}</span>`).join(' ')}</div>` : ''}
-                ${meta.paths && meta.paths.length ? `<div><h5>Reasoning paths</h5>${meta.paths.map((p) => `<div class="path">${escapeHtml(p)}</div>`).join('')}</div>` : ''}
-                ${meta.sources && meta.sources.length ? `<div><h5>Retrieved evidence</h5>${meta.sources.map((s) => `
-                    <div class="snippet"><b>[${s.ref}]</b>${escapeHtml(s.text)}
-                    <div class="meta">${escapeHtml(s.kind)} · similarity ${s.score}${Object.entries(s.meta || {}).map(([k, v]) => ` · ${escapeHtml(k)}: ${escapeHtml(v)}`).join('')}</div></div>`).join('')}</div>` : ''}
-            </div>`;
-        el.querySelector('.assistant-body').appendChild(d);
+    const old = el.querySelector('details.sources');
+    if (old) old.remove();
+    const sources = meta.sources || [];
+    const seedPaths = meta.seed_paths || [];
+    if (!sources.length && !seedPaths.length) return;
+    const d = document.createElement('details');
+    d.className = 'sources';
+    const seeds = (meta.seed_entities || []);
+    d.innerHTML = `<summary><i class="fa-solid fa-diagram-project"></i> Evidence & GraphRAG paths
+            (${sources.length} snippets, each with its own graph path)</summary>
+        <div class="sources-body">
+            <div class="citation-check"></div>
+            ${seeds.length ? `<div><h5>Entities linked to your question</h5>${seeds.map((e) => `<span class="chip node-${escapeHtml(e.type)}" title="${escapeHtml(e.how)}">${escapeHtml(e.type)}: ${escapeHtml(e.label)}</span>`).join(' ')}</div>` : ''}
+            ${seedPaths.length ? `<div><h5>Graph paths from those entities</h5>${seedPaths.map((p) => `
+                <div class="seed-path">${renderChain(p.nodes.map((n) => n.id), Object.fromEntries(p.nodes.map((n) => [n.id, n])), p.hops)}
+                    <div class="supports">${p.supports.length ? 'Supported by ' + p.supports.map((r) => `<button class="cite" data-ref="${r}">${r}</button>`).join(' ') : '<span class="muted">No retrieved snippet lies on this path</span>'}</div></div>`).join('')}</div>` : ''}
+            ${sources.length ? `<div><h5>Retrieved evidence</h5>${sources.map((s) => `
+                <div class="snippet" id="${snippetDomId(el, s.ref)}" data-ref="${s.ref}">
+                    <div class="snippet-head"><b>[${s.ref}]</b> <span class="muted">${escapeHtml(s.kind)} · similarity ${s.score}</span><span class="cited-badge hidden">cited</span></div>
+                    <div class="snippet-text">${escapeHtml(s.text)}</div>
+                    ${metaLine(s)}
+                    ${evidenceHtml(s)}
+                </div>`).join('')}</div>` : ''}
+        </div>`;
+    el.querySelector('.assistant-body').appendChild(d);
+    if (meta.citation_check) applyCitationCheck(el, meta.citation_check);
+}
+
+function snippetDomId(el, ref) {
+    if (!el.dataset.uid) el.dataset.uid = 'm' + Math.random().toString(36).slice(2, 9);
+    return `${el.dataset.uid}-${ref}`;
+}
+function metaLine(s) {
+    const entries = Object.entries(s.meta || {});
+    return entries.length ? `<div class="meta">${entries.map(([k, v]) => `<span><b>${escapeHtml(k)}</b> ${escapeHtml(v)}</span>`).join(' · ')}</div>` : '';
+}
+function nodePill(n) {
+    if (!n) return '';
+    const stats = Object.entries(n.stats || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ');
+    return `<span class="node node-${escapeHtml(n.type)}" title="${escapeHtml(n.type + (stats ? ' · ' + stats : ''))}"><i>${escapeHtml(n.type)}</i> ${escapeHtml(n.label)}${stats ? `<small>${escapeHtml(stats)}</small>` : ''}</span>`;
+}
+function renderChain(chain, nodes, hops) {
+    let html = nodePill(nodes[chain[0]]);
+    for (let i = 1; i < chain.length; i++) {
+        const a = chain[i - 1], b = chain[i];
+        const hop = (hops || []).find((h) => (h.src === a && h.dst === b) || (h.src === b && h.dst === a)) || {};
+        const forward = hop.src === a;
+        const extra = hop.avg_sentiment !== undefined ? ` (${hop.reviews} reviews, avg sentiment ${hop.avg_sentiment})` : '';
+        html += `<span class="rel">${forward ? '' : '←'}${escapeHtml(hop.rel || '?')}${escapeHtml(extra)}${forward ? '→' : ''}</span>` + nodePill(nodes[b]);
+    }
+    return `<div class="chain">${html}</div>`;
+}
+function evidenceHtml(s) {
+    const ev = s.evidence;
+    if (!ev || !ev.chains || !ev.chains.length) return '';
+    return `<div class="evidence-path"><div class="ep-label"><i class="fa-solid fa-route"></i> Graph path of [${s.ref}]</div>${ev.chains.map((c) => renderChain(c, ev.nodes, ev.hops)).join('')}</div>`;
+}
+
+/* ---------------- Inline citations ---------------- */
+const CITE_RE = /\[((?:S\d+(?:\s*[,;]\s*)?)+|[A-Za-z][A-Za-z ]{2,40}?)\](?!\()/g;
+function linkifyCitations(root, meta) {
+    if (!meta) return;
+    const refs = new Set((meta.sources || []).map((s) => s.ref));
+    const tags = new Set(meta.agent_tags || []);
+    const allTags = ['Customer Voice', 'Competitor Intelligence', 'Market Trend', 'Forecasting', 'Recommendation'];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.parentElement.closest('code, pre, .cite') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const texts = [];
+    while (walker.nextNode()) if (/\[[^\]]+\]/.test(walker.currentNode.nodeValue)) texts.push(walker.currentNode);
+    for (const node of texts) {
+        const frag = document.createDocumentFragment();
+        let last = 0, changed = false;
+        const str = node.nodeValue;
+        str.replace(CITE_RE, (m, inner, idx) => {
+            const tokens = inner.split(/\s*[,;]\s*/);
+            const isRefs = tokens.every((t) => /^S\d+$/.test(t));
+            const tagName = inner.replace(/\s+agent$/i, '').trim();
+            const tag = allTags.find((t) => t.toLowerCase() === tagName.toLowerCase());
+            if (!isRefs && !tag) return m;
+            frag.appendChild(document.createTextNode(str.slice(last, idx)));
+            if (isRefs) {
+                tokens.forEach((t) => {
+                    const b = document.createElement('button');
+                    b.className = 'cite' + (refs.has(t) ? '' : ' missing');
+                    b.dataset.ref = t;
+                    b.textContent = t;
+                    if (!refs.has(t)) b.title = `${t} was not among the retrieved evidence`;
+                    frag.appendChild(b);
+                });
+            } else {
+                const b = document.createElement('button');
+                b.className = 'cite agent' + (tags.has(tag) ? '' : ' missing');
+                b.dataset.agent = tag;
+                b.textContent = tag;
+                if (!tags.has(tag)) b.title = `The ${tag} agent was not consulted for this answer`;
+                frag.appendChild(b);
+            }
+            last = idx + m.length;
+            changed = true;
+            return m;
+        });
+        if (!changed) continue;
+        frag.appendChild(document.createTextNode(str.slice(last)));
+        node.parentNode.replaceChild(frag, node);
     }
 }
+function renderAnswer(el, text) {
+    const md = el.querySelector('.markdown');
+    md.innerHTML = renderMarkdown(text);
+    linkifyCitations(md, el._meta);
+}
+function applyCitationCheck(el, check) {
+    if (!el._meta) return;
+    el._meta.citation_check = check;
+    const box = el.querySelector('.citation-check');
+    (check.cited_snippets || []).forEach((r) => {
+        const card = document.getElementById(snippetDomId(el, r));
+        if (card) card.querySelector('.cited-badge').classList.remove('hidden');
+    });
+    if (!box) return;
+    const problems = [];
+    if ((check.unknown_snippets || []).length) problems.push(`cited ${check.unknown_snippets.join(', ')}, which ${check.unknown_snippets.length > 1 ? 'were' : 'was'} not retrieved`);
+    if ((check.unknown_agents || []).length) problems.push(`cited ${check.unknown_agents.join(', ')}, which ${check.unknown_agents.length > 1 ? 'were' : 'was'} not consulted`);
+    box.innerHTML = problems.length
+        ? `<div class="warn"><i class="fa-solid fa-triangle-exclamation"></i> Citation check: the answer ${problems.join('; ')}. Treat those statements as unsupported.</div>`
+        : `<div class="ok"><i class="fa-solid fa-circle-check"></i> Citation check: ${check.cited_snippets.length} of ${(el._meta.sources || []).length} snippets cited${check.cited_agents.length ? ', agent findings from ' + check.cited_agents.join(', ') : ''}; every label matches retrieved evidence.</div>`;
+}
+
+const pop = document.createElement('div');
+pop.className = 'cite-pop hidden';
+document.body.appendChild(pop);
+let popTimer = null;
+function showCitePop(btn) {
+    const el = btn.closest('.msg.assistant');
+    const meta = el && el._meta;
+    if (!meta) return;
+    let html;
+    if (btn.dataset.ref) {
+        const s = (meta.sources || []).find((x) => x.ref === btn.dataset.ref);
+        html = s ? `<div class="pop-head"><b>[${s.ref}]</b> ${escapeHtml(s.kind)} · similarity ${s.score}</div>
+                    <div class="snippet-text">${escapeHtml(s.text)}</div>${metaLine(s)}${evidenceHtml(s)}
+                    <div class="pop-foot">Click to jump to this snippet in the evidence list</div>`
+            : `<div class="pop-head warn"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(btn.dataset.ref)} is not among the retrieved snippets</div><div>The model cited a label that retrieval did not return; treat this claim as unsupported.</div>`;
+    } else {
+        const f = (meta.agent_findings || {})[btn.dataset.agent];
+        html = f ? `<div class="pop-head"><b>${escapeHtml(btn.dataset.agent)} Agent</b> · computed findings</div><div class="markdown">${renderMarkdown(f)}</div>`
+            : `<div class="pop-head warn">The ${escapeHtml(btn.dataset.agent)} agent was not consulted for this answer.</div>`;
+    }
+    pop.innerHTML = html;
+    pop.classList.remove('hidden');
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(520, window.innerWidth - 24);
+    pop.style.width = w + 'px';
+    pop.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+    // Open on the side with more room and never cover the chip itself (so it stays clickable)
+    const spaceBelow = window.innerHeight - r.bottom - 16, spaceAbove = r.top - 16;
+    const useBelow = spaceBelow >= 260 || spaceBelow >= spaceAbove;
+    pop.style.maxHeight = Math.max(120, useBelow ? spaceBelow : spaceAbove) + 'px';
+    pop.style.top = '0px';
+    const h = pop.offsetHeight;
+    pop.style.top = (useBelow ? r.bottom + 8 : r.top - 8 - h) + 'px';
+}
+function hideCitePop() { pop.classList.add('hidden'); }
+document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest('.cite');
+    if (b) { clearTimeout(popTimer); showCitePop(b); return; }
+    if (e.target.closest('.cite-pop')) { clearTimeout(popTimer); return; }
+    clearTimeout(popTimer);
+    popTimer = setTimeout(hideCitePop, 250);
+});
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('.cite');
+    if (!b) return;
+    e.preventDefault();
+    const el = b.closest('.msg.assistant');
+    if (!el || !b.dataset.ref) { showCitePop(b); return; }
+    const card = document.getElementById(snippetDomId(el, b.dataset.ref));
+    if (!card) { showCitePop(b); return; }
+    const details = card.closest('details');
+    if (details) details.open = true;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    hideCitePop();
+});
 
 /* ---------------- Charts ---------------- */
 function buildChart(spec) {
     const card = document.createElement('div');
     card.className = 'chart-card';
-    card.innerHTML = `<h4>${escapeHtml(spec.title)}</h4><div class="canvas-wrap"><canvas></canvas></div>`;
+    const badge = spec.source === 'question'
+        ? '<span class="chart-badge q" title="Computed for this question">for this question</span>'
+        : spec.source === 'agent' ? '<span class="chart-badge" title="The agent\'s standard overview, not filtered to the question">overview</span>' : '';
+    card.innerHTML = `<h4>${escapeHtml(spec.title)} ${badge}</h4>${spec.subtitle ? `<div class="chart-sub">${escapeHtml(spec.subtitle)}</div>` : ''}<div class="canvas-wrap"><canvas></canvas></div>`;
     const ctx = card.querySelector('canvas');
+    const countLabel = spec.count_label || 'reviews';
+    const countFor = (di, i) => {
+        if (!spec.counts) return null;
+        const c = Array.isArray(spec.counts[0]) ? (spec.counts[di] || [])[i] : spec.counts[i];
+        return c === undefined || c === null ? null : c;
+    };
+    const tooltip = { callbacks: { afterLabel: (item) => { const c = countFor(item.datasetIndex, item.dataIndex); return c !== null ? `n = ${Number(c).toLocaleString()} ${countLabel}` : ''; } } };
+    const legend = { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } };
     let config;
     if (spec.type === 'bubble') {
         config = {
             type: 'bubble',
             data: { datasets: spec.datasets.map((d, i) => ({ ...d, backgroundColor: PALETTE[i % PALETTE.length] + 'aa', borderColor: PALETTE[i % PALETTE.length] })) },
-            options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+            options: { maintainAspectRatio: false, plugins: { legend },
                 scales: { x: { title: { display: true, text: spec.x_label } }, y: { title: { display: true, text: spec.y_label } } } },
         };
     } else if (spec.type === 'line') {
         const datasets = spec.datasets.map((d, i) => {
             if (d.band) return { label: d.label, data: d.data, borderColor: 'transparent', backgroundColor: 'rgba(16,185,129,0.12)', pointRadius: 0, fill: d.label.includes('lower') ? '-1' : false };
-            const color = i === 0 ? '#38bdf8' : '#10b981';
-            return { label: d.label, data: d.data, borderColor: color, backgroundColor: color, borderDash: d.dashed ? [6, 4] : [], tension: 0.25, pointRadius: 2, spanGaps: false };
+            const color = spec.multi ? PALETTE[i % PALETTE.length] : (i === 0 ? '#38bdf8' : '#10b981');
+            return { label: d.label, data: d.data, borderColor: color, backgroundColor: color, borderDash: d.dashed ? [6, 4] : [],
+                tension: 0.25, pointRadius: 2, spanGaps: !!spec.multi, yAxisID: d.axis === 'y1' ? 'y1' : 'y' };
         });
+        const scales = spec.dual_axis ? { y: { position: 'left' }, y1: { position: 'right', grid: { drawOnChartArea: false } } } : {};
         config = { type: 'line', data: { labels: spec.labels, datasets },
-            options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, filter: (item) => !item.text.includes('band') } } } } };
+            options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales,
+                plugins: { tooltip: spec.multi ? {} : tooltip, legend: { ...legend, labels: { ...legend.labels, filter: (item) => !item.text.includes('band') } } } } };
+        if (spec.counts && !Array.isArray(spec.counts[0])) {
+            config.options.plugins.tooltip = { callbacks: { footer: (items) => { const c = spec.counts[items[0].dataIndex]; return c !== undefined ? `based on ${Number(c).toLocaleString()} ${countLabel}` : ''; } } };
+        }
     } else {
-        const values = spec.datasets[0].data;
-        const colors = values.map((v, i) => spec.signed ? (v < 0 ? '#ef4444' : '#10b981') : PALETTE[0]);
+        const grouped = spec.grouped || spec.datasets.length > 1;
+        const datasets = spec.datasets.map((d, di) => {
+            let colors;
+            if (grouped) colors = PALETTE[di % PALETTE.length];
+            else colors = d.data.map((v, i) => {
+                const base = spec.signed ? (v < 0 ? '#ef4444' : '#10b981') : PALETTE[0];
+                return spec.highlight && spec.highlight.some(Boolean) && !spec.highlight[i] ? base + '55' : base;
+            });
+            return { ...d, backgroundColor: colors, borderRadius: 4, maxBarThickness: 28 };
+        });
+        const tick = (n) => function (v) { const l = this.getLabelForValue ? this.getLabelForValue(v) : v; return typeof l === 'string' && l.length > n ? l.slice(0, n - 2) + '…' : l; };
         config = { type: 'bar',
-            data: { labels: spec.labels, datasets: spec.datasets.map((d) => ({ ...d, backgroundColor: colors, borderRadius: 4, maxBarThickness: 28 })) },
-            options: { maintainAspectRatio: false, indexAxis: spec.horizontal ? 'y' : 'x', plugins: { legend: { display: false } },
-                scales: { x: { ticks: { font: { size: 11 }, callback: function (v) { const l = this.getLabelForValue ? this.getLabelForValue(v) : v; return typeof l === 'string' && l.length > 22 ? l.slice(0, 20) + '…' : l; } } },
-                          y: { ticks: { font: { size: 11 }, callback: function (v) { const l = this.getLabelForValue ? this.getLabelForValue(v) : v; return typeof l === 'string' && l.length > 26 ? l.slice(0, 24) + '…' : l; } } } } } };
+            data: { labels: spec.labels, datasets },
+            options: { maintainAspectRatio: false, indexAxis: spec.horizontal ? 'y' : 'x', plugins: { legend: grouped ? legend : { display: false }, tooltip },
+                scales: { x: { ticks: { font: { size: 11 }, callback: tick(22) } }, y: { ticks: { font: { size: 11 }, callback: tick(26) } } } } };
     }
     requestAnimationFrame(() => new Chart(ctx, config));
     return card;
@@ -303,8 +501,10 @@ async function sendMessage(text, agent) {
                     md.innerHTML = '<div class="thinking"><i class="fa-solid fa-circle-notch fa-spin"></i> Writing answer…</div>';
                 } else if (event === 'token') {
                     answer += data;
-                    md.innerHTML = renderMarkdown(answer);
+                    renderAnswer(el, answer);
                     md.classList.add('cursor');
+                } else if (event === 'citations') {
+                    applyCitationCheck(el, data);
                 }
                 const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
                 if (nearBottom) box.scrollTop = box.scrollHeight;
@@ -313,7 +513,7 @@ async function sendMessage(text, agent) {
     } catch (err) {
         if (err.name === 'AbortError') answer += '\n\n_Stopped._';
         else answer += `\n\n**Error:** ${err.message}`;
-        md.innerHTML = renderMarkdown(answer);
+        renderAnswer(el, answer);
     } finally {
         md.classList.remove('cursor');
         state.streaming = false;

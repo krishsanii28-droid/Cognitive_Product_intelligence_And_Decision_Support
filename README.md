@@ -24,8 +24,18 @@ with each agent's analytical report instead of a conversational answer.
 2. Optionally pick **Our brand** in the top bar. Competitor comparisons and recommendations are then made relative
    to that brand.
 3. Choose an agent from the dropdown under the message box (or **Auto** to let the agents collaborate) and ask.
-   Each answer includes charts and a collapsible **Sources & GraphRAG reasoning** panel with the retrieved evidence
-   and knowledge-graph paths.
+   Each answer includes charts and a collapsible **Evidence & GraphRAG paths** panel.
+   - **Traceable citations.** `[S1]`-style labels in the answer are clickable chips: hover shows the full snippet,
+     its metadata and its own graph path (customer → review → *feature it mentions* → trend, review → product →
+     brand, and the brand's sentiment on that feature); click jumps to the snippet in the panel. Agent tags such as
+     `[Customer Voice]` show that agent's computed findings. After each answer a citation check flags any `[S#]` the
+     model cited that retrieval never returned (struck through in red) and any agent tag for an agent that was not
+     consulted. Paths from the entities linked to the question say which snippets support them.
+   - **Question-specific charts** (`charts.py`). The charts follow the question's intent (time series for trend
+     questions, the matching series for forecasts, brand comparisons for competitor questions, rating
+     distributions, …) and its focus: brands and features named in it or linked by GraphRAG. Every value is computed
+     from the loaded data; groups with fewer than 3 reviews are left out, and each chart's subtitle says what it is
+     filtered to and how many records it rests on. Charts marked *overview* are an agent's unfiltered default.
 
 Large files (for example the Amazon `All_Beauty` dumps) can be registered without uploading:
 

@@ -174,6 +174,108 @@ class PlatformTest(unittest.TestCase):
             text = ''.join(p for e, p in events if e == 'token')
             self.assertGreater(len(text), 50, key)
 
+    # -- evidence tracing --------------------------------------------------------------
+    def test_evidence_path_per_snippet_reaches_feature(self):
+        ctx = self.coord.rag.retrieve('leaking bottle and broken pump')
+        reviews = [s for s in ctx['snippets'] if s['kind'] == 'review']
+        self.assertTrue(reviews)
+        for s in reviews:
+            ev = s['evidence']
+            types = {n['type'] for n in ev['nodes'].values()}
+            self.assertIn('Feature', types, s['ref'])
+            self.assertIn('Product', types, s['ref'])
+            # The feature on the path is the one the review is filed under
+            feats = [n['label'] for n in ev['entities'] if n['type'] == 'Feature']
+            self.assertIn(s['meta']['feature'], feats)
+            self.assertIn({'src': s['node'], 'rel': 'MENTIONS', 'dst': 'feature:' + __import__('graph_store').norm(s['meta']['feature'])},
+                          [{k: h[k] for k in ('src', 'rel', 'dst')} for h in ev['hops']])
+            # Each path string is tagged with the snippet it explains
+            self.assertTrue(any(p.startswith(f"[{s['ref']}] ") for p in ctx['paths']))
+
+    def test_evidence_labels_not_truncated(self):
+        kg = self.kb.graph
+        long_id = kg.add_node('product:LONGTEST', 'Product', 'A' * 90)
+        self.assertEqual(kg.node_info(long_id)['label'], 'A' * 90)
+        self.assertTrue(kg.describe(long_id).endswith('...)'))
+        self.assertEqual(kg.describe(long_id, max_label=None), 'Product(' + 'A' * 90 + ')')
+        kg.g.remove_node(long_id)
+
+    def test_seed_paths_name_supporting_snippets(self):
+        ctx = self.coord.rag.retrieve('Lumina packaging problems')
+        refs = {s['ref'] for s in ctx['snippets']}
+        self.assertIn('Lumina', [e['label'] for e in ctx['seed_entities'] if e['how'] == 'named in question'])
+        self.assertTrue(ctx['seed_paths'])
+        for p in ctx['seed_paths']:
+            self.assertTrue(set(p['supports']) <= refs)
+            ids = {n['id'] for n in p['nodes']}
+            for r in p['supports']:
+                s = next(x for x in ctx['snippets'] if x['ref'] == r)
+                self.assertTrue(ids & {e['id'] for e in s['evidence']['entities']})
+
+    def test_check_citations(self):
+        from agents import check_citations
+        text = ('Packaging is the top complaint [S1][S3] and share fell [Market Trend]. See [S9] and '
+                '[Forecasting Agent]; a [link](http://x) and [S2, S4] too.')
+        c = check_citations(text, ['S1', 'S2', 'S3', 'S4'], ['Customer Voice', 'Market Trend'])
+        self.assertEqual(c['cited_snippets'], ['S1', 'S3', 'S2', 'S4'])
+        self.assertEqual(c['unknown_snippets'], ['S9'])
+        self.assertEqual(c['cited_agents'], ['Market Trend'])
+        self.assertEqual(c['unknown_agents'], ['Forecasting'])
+        self.assertFalse(c['ok'])
+        self.assertTrue(check_citations('No citations here.', ['S1'], [])['ok'])
+
+    def test_fallback_answer_citations_traceable(self):
+        events = list(self.coord.respond('Why do customers complain about leaking pumps?', 'voice', []))
+        meta = events[0][1]
+        self.assertEqual(meta['agent_tags'], ['Customer Voice'])
+        self.assertIn('Customer Voice', meta['agent_findings'])
+        check = next(p for e, p in events if e == 'citations')
+        self.assertTrue(check['ok'], check)
+        self.assertTrue(check['cited_snippets'])
+        self.assertIn('Customer Voice', check['cited_agents'])
+        for s in meta['sources']:
+            self.assertIn('evidence', s)
+
+    # -- question-specific charts ---------------------------------------------------------
+    def _charts(self, question, agent='auto'):
+        meta = next(p for e, p in self.coord.respond(question, agent, []) if e == 'meta')
+        return meta['charts'], meta['chart_plan']
+
+    def test_charts_follow_named_brands(self):
+        charts, plan = self._charts('How does Lumina compare with Verdant on customer sentiment?')
+        self.assertEqual(plan['brands'][:2], ['Lumina', 'Verdant'])
+        brand_chart = next((c for c in charts if c.get('source') == 'question' and 'Lumina' in (c.get('labels') or [])),
+                           None)
+        self.assertIsNotNone(brand_chart, [(c['title'], c.get('labels')) for c in charts])
+        self.assertEqual(set(brand_chart['labels']), {'Lumina', 'Verdant'})
+        # Values are computed from the reviews, not invented
+        rv = self.kb.reviews
+        col = 'rating' if 'rating' in brand_chart['title'].lower() else 'sentiment'
+        for label, value in zip(brand_chart['labels'], brand_chart['datasets'][0]['data']):
+            self.assertAlmostEqual(value, round(rv.loc[rv['brand'] == label, col].mean(), 2), places=2)
+
+    def test_charts_follow_named_feature_over_time(self):
+        topic = self.kb.reviews['topic'].value_counts().index[0]
+        term = topic.split(' / ')[0].lower()
+        charts, plan = self._charts(f'How has {term} sentiment changed over time?')
+        self.assertIn(topic, plan['features'])
+        lines = [c for c in charts if c['type'] == 'line' and c.get('source') == 'question']
+        self.assertTrue(lines, [c['title'] for c in charts])
+        self.assertIn(topic[:40], [d['label'] for d in lines[0]['datasets']])
+
+    def test_forecast_chart_matches_metric(self):
+        charts, _ = self._charts('Forecast revenue for next quarter', 'forecast')
+        self.assertEqual(charts[0].get('series'), 'Revenue')
+        charts, _ = self._charts('Forecast review volume demand for next quarter', 'forecast')
+        self.assertIn('Review volume (demand proxy)', [c.get('series') for c in charts])
+
+    def test_charts_differ_by_question(self):
+        a, _ = self._charts('What are customers complaining about?', 'voice')
+        b, _ = self._charts('How does Lumina compare with Northwind and Acme Skin?', 'competitor')
+        self.assertNotEqual([c['title'] for c in a], [c['title'] for c in b])
+        for c in a + b:
+            self.assertIn(c.get('source'), ('question', 'agent'))
+
     def test_routing(self):
         self.assertEqual(self.coord.route('forecast revenue next quarter')[0], 'forecast')
         self.assertIn('competitor', self.coord.route('how is our pricing versus competitors'))

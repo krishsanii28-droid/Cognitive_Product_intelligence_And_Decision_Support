@@ -79,11 +79,12 @@ class KnowledgeGraph:
                         break
         return visited
 
-    def describe(self, node_id):
+    def describe(self, node_id, max_label=60):
+        """One-line summary `Type(label, key stats)`. Pass max_label=None to keep the full label."""
         d = self.g.nodes[node_id]
         label = d.get('label', node_id)
-        if len(label) > 60:
-            label = label[:57] + '...'
+        if max_label and len(label) > max_label:
+            label = label[:max_label - 3] + '...'
         bits = []
         for key in ('rating', 'sentiment', 'reviews', 'avg_sentiment', 'avg_rating', 'price', 'avg_price',
                     'market_share', 'impact', 'volume', 'momentum', 'revenue'):
@@ -91,6 +92,28 @@ class KnowledgeGraph:
                 val = d[key]
                 bits.append(f'{key.replace("_", " ")}: {round(val, 2) if isinstance(val, float) else val}')
         return f"{d.get('type')}({label}{', ' + ', '.join(bits[:3]) if bits else ''})"
+
+    def stats_of(self, node_id):
+        """Numeric attributes shown with a node (rating, sentiment, reviews, price, ...)."""
+        d = self.g.nodes[node_id]
+        out = {}
+        for key in ('rating', 'sentiment', 'reviews', 'avg_sentiment', 'avg_rating', 'price', 'avg_price',
+                    'market_share', 'impact', 'volume', 'revenue'):
+            if d.get(key) is not None:
+                out[key] = round(d[key], 3) if isinstance(d[key], float) else d[key]
+        return out
+
+    def node_info(self, node_id):
+        d = self.g.nodes[node_id]
+        return {'id': node_id, 'type': d.get('type'), 'label': d.get('label', node_id), 'stats': self.stats_of(node_id)}
+
+    def edge_between(self, a, b):
+        """(rel, direction) of the edge joining a and b, direction 'out' when a -> b."""
+        if self.g.has_edge(a, b):
+            return self.g.edges[a, b]['rel'], 'out'
+        if self.g.has_edge(b, a):
+            return self.g.edges[b, a]['rel'], 'in'
+        return None, None
 
     def path_text(self, path):
         parts = [self.describe(path[0])]
