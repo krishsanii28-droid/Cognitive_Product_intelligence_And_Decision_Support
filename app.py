@@ -280,6 +280,8 @@ def send_message(chat_id):
             for event, payload in coordinator.respond(question, agent_key, history):
                 if event == 'meta':
                     meta = payload
+                elif event == 'citations':
+                    meta['citation_check'] = payload
                 elif event == 'token':
                     answer.append(payload)
                 yield _sse(event, payload)

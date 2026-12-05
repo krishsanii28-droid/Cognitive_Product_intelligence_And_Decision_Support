@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 import forecasting
+from charts import ChartPlanner, forecast_chart
 from graph_store import norm
 from graphrag import GraphRAGEngine
 
@@ -46,10 +47,18 @@ def _quote(text, n=160):
 
 BASE_RULES = """You are part of a Cognitive Product Intelligence platform that supports product managers.
 Ground every claim in the ANALYSIS and GRAPHRAG CONTEXT provided in the user turn. Quote numbers from them;
-never invent data, competitors, customers or figures. Cite evidence snippets inline as [S1], [S2] when you use them.
+never invent data, competitors, customers or figures.
+Citations (the interface turns them into clickable evidence, so use exactly these forms):
+- Cite a retrieved evidence snippet right after the claim it supports, as [S1] or [S2][S5]. Only cite labels that
+  appear in the GRAPHRAG CONTEXT; never make up a label. A snippet supports a claim about a feature or brand only
+  if its graph path reaches that feature or brand.
+- Cite a computed agent finding (a number or ranking from the ANALYSIS) with the agent's tag in square brackets,
+  using one of: {agent_tags}.
+- Every number you quote needs an agent tag or a snippet label.
 If the data cannot answer the question, say exactly what is missing and what dataset would answer it.
 Write in clear GitHub-flavoured Markdown: a direct answer first, then supporting detail (short headings,
-bullets or a compact table), then a brief "Why we think this" line that references the graph reasoning paths.
+bullets or a compact table), then a brief "Why we think this" line that names the graph paths (by their [S#])
+that connect the evidence to the features and brands in your answer.
 Be concise; do not repeat the raw JSON."""
 
 
@@ -413,23 +422,8 @@ class ForecastingAgent(Agent):
             return {'available': False, 'reason': 'No time series found: load a sales dataset (date + revenue/units) or '
                                                   'dated reviews; for churn, load customer data with a churn column.',
                     'churn': churn}
-        charts = []
-        for fc in forecasts[:2]:
-            if not fc['forecast']:
-                continue
-            hist = fc['history'][-24:]
-            labels = [h['date'] for h in hist] + [p['date'] for p in fc['forecast']]
-            pad = [None] * (len(hist) - 1)
-            charts.append({'type': 'line', 'title': f"{fc['name']}: history and {len(fc['forecast'])}-month forecast",
-                           'labels': labels, 'datasets': [
-                               {'label': 'Actual', 'data': [h['value'] for h in hist] + [None] * len(fc['forecast'])},
-                               {'label': 'Forecast (ensemble)', 'dashed': True,
-                                'data': pad + [hist[-1]['value']] + [p['value'] for p in fc['forecast']]},
-                               *([{'label': 'Prophet 80% band (upper)', 'band': True,
-                                   'data': [None] * len(hist) + [p['upper'] for p in fc['forecast']]},
-                                  {'label': 'Prophet 80% band (lower)', 'band': True,
-                                   'data': [None] * len(hist) + [p['lower'] for p in fc['forecast']]}]
-                                 if fc['forecast'][0]['upper'] is not None else [])]})
+        # One chart per forecast series (tagged with `series`); the chart planner picks the ones the question asks about
+        charts = [forecast_chart(fc) for fc in forecasts if fc['forecast']]
         slim = [{k: v for k, v in fc.items() if k != 'history'} | {'recent_history': fc['history'][-6:]} for fc in forecasts]
         return {'available': True, 'forecasts': slim, 'churn': churn, 'charts': charts}
 
@@ -571,6 +565,39 @@ class RecommendationAgent(Agent):
 # ---------------------------------------------------------------------------
 AGENT_CLASSES = [CustomerVoiceAgent, CompetitorIntelligenceAgent, MarketTrendAgent, ForecastingAgent, RecommendationAgent]
 
+# Tags the model uses to cite an agent's computed findings, e.g. [Customer Voice]
+AGENT_TAGS = {'voice': 'Customer Voice', 'competitor': 'Competitor Intelligence', 'trend': 'Market Trend',
+              'forecast': 'Forecasting', 'recommendation': 'Recommendation'}
+
+_BRACKET = re.compile(r'\[([^\[\]]{1,60})\](?!\()')
+_SREF = re.compile(r'^S\d+$')
+
+
+def check_citations(text, snippet_refs, agent_tags):
+    """Compare the citations in an answer with what was retrieved / consulted.
+
+    Returns the snippet labels and agent tags cited, the ones cited that were never retrieved or not
+    consulted (`unknown_*`), and the retrieved snippets left uncited. Markdown links are ignored."""
+    snippet_refs, agent_tags = list(snippet_refs), list(agent_tags)
+    all_tags = {t.lower(): t for t in AGENT_TAGS.values()}
+    cited_s, cited_a, unknown_s, unknown_a = [], [], [], []
+    for m in _BRACKET.finditer(text or ''):
+        for tok in re.split(r'[,;]\s*', m.group(1).strip()):
+            tok = tok.strip()
+            if _SREF.match(tok):
+                (cited_s if tok in snippet_refs else unknown_s).append(tok)
+                continue
+            name = re.sub(r'\s+agent$', '', tok, flags=re.I).strip().lower()
+            if name in all_tags:
+                tag = all_tags[name]
+                (cited_a if tag in agent_tags else unknown_a).append(tag)
+    cited_s, cited_a = list(dict.fromkeys(cited_s)), list(dict.fromkeys(cited_a))
+    return {'cited_snippets': cited_s, 'cited_agents': cited_a,
+            'unknown_snippets': list(dict.fromkeys(unknown_s)), 'unknown_agents': list(dict.fromkeys(unknown_a)),
+            'uncited_snippets': [r for r in snippet_refs if r not in cited_s],
+            'ok': not unknown_s and not unknown_a}
+
+
 ROUTING_KEYWORDS = {
     'voice': ['sentiment', 'review', 'complain', 'customer', 'feedback', 'pain', 'like', 'dislike', 'satisf', 'quality',
               'praise', 'issue', 'problem', 'feel', 'opinion', 'happy', 'unhappy', 'feature'],
@@ -593,6 +620,7 @@ class AgentCoordinator:
         self.settings_provider = settings_provider
         self.agents = {cls.key: cls() for cls in AGENT_CLASSES}
         self.rag = GraphRAGEngine(kb)
+        self.planner = ChartPlanner(kb)
         self._cache = {}
         self._lock = threading.Lock()
 
@@ -638,16 +666,26 @@ class AgentCoordinator:
             doc_kinds = self.agents[keys[0]].doc_kinds
         rag = self.rag.retrieve(question, doc_kinds=doc_kinds)
         analyses = {k: self.analysis(k) for k in keys}
-        charts = []
-        for k in keys:
-            charts.extend(analyses[k].get('charts', [])[:2] if len(keys) <= 2 else analyses[k].get('charts', [])[:1])
-        meta = {'agents': [self.agents[k].name for k in keys], 'agent_keys': keys, 'charts': charts[:4],
-                'sources': rag['snippets'], 'paths': rag['paths'], 'entities': [e['label'] for e in rag['entities'][:10]],
-                'llm': self.llm.available}
+        settings = self.settings_provider()
+        try:
+            charts, chart_plan = self.planner.plan(question, keys, analyses, rag, settings)
+        except Exception as e:  # never lose the answer because of a chart
+            charts, chart_plan = [], {'error': f'{type(e).__name__}: {e}'}
+            for k in keys:
+                charts.extend(analyses[k].get('charts', [])[:1])
+        tags = [AGENT_TAGS[k] for k in keys]
+        meta = {'agents': [self.agents[k].name for k in keys], 'agent_keys': keys, 'agent_tags': tags,
+                'agent_findings': {AGENT_TAGS[k]: self.agents[k].report(analyses[k]) for k in keys},
+                'charts': charts, 'chart_plan': chart_plan,
+                'sources': rag['snippets'], 'paths': rag['paths'], 'seed_paths': rag.get('seed_paths', []),
+                'seed_entities': rag.get('seed_entities', []),
+                'entities': [e['label'] for e in rag['entities'][:10]], 'llm': self.llm.available}
         yield 'meta', meta
+        refs = [s['ref'] for s in rag['snippets']]
 
         if self.llm.available:
-            system = BASE_RULES + '\n\n' + '\n'.join(self.agents[k].persona for k in keys)
+            system = BASE_RULES.replace('{agent_tags}', ', '.join(f'[{t}]' for t in tags)) + '\n\n' + \
+                '\n'.join(self.agents[k].persona for k in keys)
             if len(keys) > 1:
                 system += ('\n\nYou are answering as a team. Structure the answer by agent where useful, '
                            'and end with the Recommendation Agent\'s prioritised actions.')
@@ -655,19 +693,25 @@ class AgentCoordinator:
             facts_json = json.dumps(facts, default=str)
             if len(facts_json) > 24000:
                 facts_json = facts_json[:24000] + ' ...(truncated)'
-            settings = self.settings_provider()
             user_msg = (f"QUESTION: {question}\n\n"
                         f"FOCUS BRAND (our product): {settings.get('focus_brand') or 'not set'}\n\n"
                         f"=== ANALYSIS (computed from the loaded datasets) ===\n{facts_json}\n\n"
                         f"=== GRAPHRAG CONTEXT ===\n{GraphRAGEngine.to_prompt(rag)}")
+            answer = []
             try:
                 for chunk in self.llm.stream(system, history[-8:], user_msg):
+                    answer.append(chunk)
                     yield 'token', chunk
+                yield 'citations', check_citations(''.join(answer), refs, tags)
                 yield 'done', {}
                 return
             except Exception as e:
                 yield 'token', f'> Gemini request failed ({type(e).__name__}: {e}). Showing the analytical report instead.\n\n'
-        yield from self._fallback(question, keys, analyses, rag)
+        text = []
+        for event, chunk in self._fallback(question, keys, analyses, rag):
+            text.append(chunk)
+            yield event, chunk
+        yield 'citations', check_citations(''.join(text), refs, tags)
         yield 'done', {}
 
     def _fallback(self, question, keys, analyses, rag):
@@ -676,11 +720,15 @@ class AgentCoordinator:
             parts.append('> _Gemini is not configured (set `GEMINI_API_KEY`), so this is the agents\' analytical '
                          'report rather than a conversational answer._\n')
         for k in keys:
-            parts.append(self.agents[k].report(analyses[k]))
+            parts.append(self.agents[k].report(analyses[k]) + f'\n\n_Source: [{AGENT_TAGS[k]}]_')
         if rag['snippets']:
             parts.append('**Most relevant evidence for your question:**')
+            lines = []
             for s in rag['snippets'][:4]:
-                parts.append(f"- [{s['ref']}] {_quote(s['text'], 220)}")
+                about = [f"{e['type'].lower()} *{_quote(e['label'], 50)}*" for e in s.get('evidence', {}).get('entities', [])
+                         if e['type'] in ('Feature', 'Brand')]
+                lines.append(f"- [{s['ref']}] {_quote(s['text'], 220)}" + (f" ({'; '.join(about)})" if about else ''))
+            parts.append('\n'.join(lines))
         text = '\n\n'.join(parts)
         for i in range(0, len(text), 400):
             yield 'token', text[i:i + 400]
