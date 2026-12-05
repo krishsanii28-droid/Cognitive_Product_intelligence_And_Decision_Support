@@ -84,13 +84,19 @@ $('#focus-brand').addEventListener('change', async (e) => {
 
 /* ---------------- Chats ---------------- */
 async function loadChatList() {
-    const chats = await api('/api/chats');
+    state.chats = await api('/api/chats');
+    renderChatList();
+}
+function renderChatList() {
+    const q = ($('#chat-search').value || '').trim().toLowerCase();
+    const chats = (state.chats || []).filter((c) => !q || c.title.toLowerCase().includes(q));
     $('#chat-list').innerHTML = chats.map((c) => `
         <button class="chat-item ${c.id === state.chatId ? 'active' : ''}" data-id="${c.id}">
             <i class="fa-regular fa-message"></i><span>${escapeHtml(c.title)}</span>
             <i class="fa-solid fa-trash del" data-del="${c.id}" title="Delete chat"></i>
-        </button>`).join('') || '<div class="chat-item" style="cursor:default">No conversations yet</div>';
+        </button>`).join('') || `<div class="chat-item" style="cursor:default">${q ? 'No matching conversations' : 'No conversations yet'}</div>`;
 }
+$('#chat-search').addEventListener('input', renderChatList);
 $('#chat-list').addEventListener('click', async (e) => {
     const del = e.target.closest('[data-del]');
     if (del) {
@@ -121,12 +127,14 @@ async function openChat(id) {
     $('#chat-title').textContent = chat.title;
     const box = $('#messages');
     box.innerHTML = '';
+    let lastQuestion = '';
     for (const m of chat.messages) {
-        if (m.role === 'user') addUserMessage(m.content, m.agent);
+        if (m.role === 'user') { addUserMessage(m.content, m.agent); lastQuestion = m.content; }
         else {
-            const el = addAssistantMessage(m.agent);
+            const el = addAssistantMessage(m.agent, lastQuestion);
             applyMeta(el, m.meta || {});
             renderAnswer(el, m.content);
+            finishMessage(el, m.content);
         }
     }
     box.scrollTop = box.scrollHeight;
@@ -143,11 +151,18 @@ function addUserMessage(text, agentKey) {
     const a = agentByKey(agentKey);
     const el = document.createElement('div');
     el.className = 'msg user';
-    el.innerHTML = `<div><div class="bubble">${escapeHtml(text)}</div><div class="agent-tag">→ ${escapeHtml(a ? a.name : agentKey)}</div></div>`;
+    el.innerHTML = `<div><div class="bubble">${escapeHtml(text)}</div>
+        <div class="agent-tag"><button class="mini-btn edit-q" title="Edit and ask again"><i class="fa-solid fa-pen"></i> Edit</button> → ${escapeHtml(a ? a.name : agentKey)}</div></div>`;
+    el.querySelector('.edit-q').addEventListener('click', () => {
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        if (agentKey && $(`#agent-select option[value="${agentKey}"]`)) { $('#agent-select').value = agentKey; updateAgentIcon(); }
+        input.focus();
+    });
     $('#messages').appendChild(el);
     return el;
 }
-function addAssistantMessage(agentKey) {
+function addAssistantMessage(agentKey, question = '') {
     emptyState.remove();
     const a = agentByKey(agentKey) || { icon: 'fa-brain', key: 'auto' };
     const el = document.createElement('div');
@@ -158,10 +173,79 @@ function addAssistantMessage(agentKey) {
             <div class="agent-chips"></div>
             <div class="markdown"></div>
             <div class="charts"></div>
+            <div class="msg-foot hidden">
+                <div class="msg-actions">
+                    <button class="mini-btn" data-act="copy" title="Copy the answer as Markdown"><i class="fa-regular fa-copy"></i> Copy</button>
+                    <button class="mini-btn" data-act="retry" title="Ask the same question again"><i class="fa-solid fa-rotate-right"></i> Regenerate</button>
+                    <button class="mini-btn" data-act="evidence" title="Show the evidence behind this answer"><i class="fa-solid fa-diagram-project"></i> Evidence</button>
+                </div>
+                <div class="followups"></div>
+            </div>
         </div>`;
+    el.dataset.question = question;
+    el.dataset.agent = agentKey || 'auto';
     $('#messages').appendChild(el);
     return el;
 }
+
+/* ---------------- Answer actions & follow-up suggestions ---------------- */
+function followUps(meta, question) {
+    const plan = meta.chart_plan || {};
+    const intents = plan.intents || [];
+    const keys = meta.agent_keys || [];
+    const f = (plan.features || [])[0], b = (plan.brands || [])[0];
+    const out = [];
+    if (f) {
+        if (!intents.includes('time')) out.push([`How has sentiment about ${f} changed over time?`, 'auto']);
+        if (!intents.includes('compare')) out.push([`Which brands lead on ${f}?`, 'competitor']);
+        if (!intents.includes('forecast')) out.push([`Forecast review volume for ${f}`, 'forecast']);
+    }
+    if (b) {
+        if (!intents.includes('sentiment')) out.push([`What do customers complain about with ${b}?`, 'voice']);
+        if (!intents.includes('forecast')) out.push([`Forecast review volume for ${b}`, 'forecast']);
+    }
+    if (!keys.includes('recommendation')) out.push(['What should we prioritise based on this?', 'recommendation']);
+    if (!keys.includes('competitor')) out.push(['How do we compare with competitors on price and rating?', 'competitor']);
+    if (!keys.includes('trend')) out.push(['Which product features are trending up or down?', 'trend']);
+    const seen = new Set([question.trim().toLowerCase()]);
+    return out.filter(([q]) => !seen.has(q.toLowerCase()) && seen.add(q.toLowerCase())).slice(0, 3);
+}
+function finishMessage(el, answer) {
+    el._answer = answer;
+    const foot = el.querySelector('.msg-foot');
+    const meta = el._meta || {};
+    el.querySelector('[data-act="evidence"]').classList.toggle('hidden', !el.querySelector('details.sources'));
+    el.querySelector('[data-act="retry"]').classList.toggle('hidden', !el.dataset.question);
+    const fu = followUps(meta, el.dataset.question || '');
+    el.querySelector('.followups').innerHTML = fu.length ? `<span class="fu-label">Ask next</span>` + fu.map(([q, a]) => {
+        const ag = agentByKey(a) || {};
+        return `<button class="followup" data-q="${escapeHtml(q)}" data-agent="${a}" title="${escapeHtml(ag.name || '')}"><i class="fa-solid ${ag.icon || 'fa-arrow-right'}"></i> ${escapeHtml(q)}</button>`;
+    }).join('') : '';
+    foot.classList.remove('hidden');
+}
+document.addEventListener('click', async (e) => {
+    const fu = e.target.closest('.followup');
+    if (fu) {
+        if (state.streaming || state.kbState !== 'ready') return toast('Wait for the current answer to finish', true);
+        $('#agent-select').value = fu.dataset.agent;
+        updateAgentIcon();
+        sendMessage(fu.dataset.q, fu.dataset.agent);
+        return;
+    }
+    const btn = e.target.closest('.msg-actions [data-act]');
+    if (!btn) return;
+    const el = btn.closest('.msg.assistant');
+    if (btn.dataset.act === 'copy') {
+        try { await navigator.clipboard.writeText(el._answer || el.querySelector('.markdown').innerText); toast('Answer copied'); }
+        catch { toast('Could not copy to the clipboard', true); }
+    } else if (btn.dataset.act === 'retry') {
+        if (state.streaming || state.kbState !== 'ready') return toast('Wait for the current answer to finish', true);
+        sendMessage(el.dataset.question, el.dataset.agent);
+    } else if (btn.dataset.act === 'evidence') {
+        const d = el.querySelector('details.sources');
+        if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+});
 function applyMeta(el, meta) {
     el._meta = meta;
     if (meta.agents) el.querySelector('.agent-chips').innerHTML = meta.agents.map((n) => `<span class="chip">${escapeHtml(n)}</span>`).join('');
@@ -192,7 +276,7 @@ function applyMeta(el, meta) {
                     ${evidenceHtml(s)}
                 </div>`).join('')}</div>` : ''}
         </div>`;
-    el.querySelector('.assistant-body').appendChild(d);
+    el.querySelector('.assistant-body').insertBefore(d, el.querySelector('.msg-foot'));
     if (meta.citation_check) applyCitationCheck(el, meta.citation_check);
 }
 
@@ -363,8 +447,81 @@ function buildChart(spec) {
     const badge = spec.source === 'question'
         ? '<span class="chart-badge q" title="Computed for this question">for this question</span>'
         : spec.source === 'agent' ? '<span class="chart-badge" title="The agent\'s standard overview, not filtered to the question">overview</span>' : '';
-    card.innerHTML = `<h4>${escapeHtml(spec.title)} ${badge}</h4>${spec.subtitle ? `<div class="chart-sub">${escapeHtml(spec.subtitle)}</div>` : ''}<div class="canvas-wrap"><canvas></canvas></div>`;
-    const ctx = card.querySelector('canvas');
+    card.innerHTML = `<div class="chart-head"><h4>${escapeHtml(spec.title)} ${badge}</h4>
+        <div class="chart-tools">
+            <button class="icon-btn sm" data-chart="table" title="Show the numbers"><i class="fa-solid fa-table"></i></button>
+            <button class="icon-btn sm" data-chart="png" title="Download as PNG"><i class="fa-solid fa-download"></i></button>
+            <button class="icon-btn sm" data-chart="expand" title="Enlarge"><i class="fa-solid fa-expand"></i></button>
+        </div></div>
+        ${spec.subtitle ? `<div class="chart-sub">${escapeHtml(spec.subtitle)}</div>` : ''}<div class="canvas-wrap"><canvas></canvas></div>
+        <div class="chart-table hidden">${chartTable(spec)}</div>`;
+    card._spec = spec;
+    const config = chartConfig(spec);
+    requestAnimationFrame(() => { card._chart = new Chart(card.querySelector('canvas'), config); });
+    return card;
+}
+
+/* The numbers behind a chart, as a table (the same values the chart draws) */
+function chartTable(spec) {
+    const fmt = (v) => (v === null || v === undefined ? '–' : typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 3 }) : escapeHtml(v));
+    if (spec.type === 'bubble') {
+        return `<table><tr><th>Series</th><th>${escapeHtml(spec.x_label || 'x')}</th><th>${escapeHtml(spec.y_label || 'y')}</th></tr>${
+            spec.datasets.map((d) => d.data.map((p) => `<tr><td>${escapeHtml(d.label)}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td></tr>`).join('')).join('')}</table>`;
+    }
+    const ds = spec.datasets.filter((d) => !d.band);
+    const counts = spec.counts && !Array.isArray(spec.counts[0]) ? spec.counts : null;
+    return `<table><tr><th></th>${ds.map((d) => `<th>${escapeHtml(d.label)}</th>`).join('')}${counts ? `<th>n (${escapeHtml(spec.count_label || 'reviews')})</th>` : ''}</tr>${
+        (spec.labels || []).map((l, i) => `<tr><td>${escapeHtml(l)}</td>${ds.map((d) => `<td>${fmt(d.data[i])}</td>`).join('')}${counts ? `<td>${fmt(counts[i])}</td>` : ''}</tr>`).join('')}</table>`;
+}
+
+function openChartModal(spec) {
+    const m = $('#chart-modal');
+    m.querySelector('.modal-title').textContent = spec.title;
+    m.querySelector('.modal-sub').textContent = spec.subtitle || '';
+    const wrap = m.querySelector('.modal-canvas');
+    wrap.innerHTML = '<canvas></canvas>';
+    m.classList.remove('hidden');
+    m._chart = new Chart(wrap.querySelector('canvas'), chartConfig(spec));
+    m._spec = spec;
+}
+function closeChartModal() {
+    const m = $('#chart-modal');
+    if (m._chart) { m._chart.destroy(); m._chart = null; }
+    m.classList.add('hidden');
+}
+function downloadChart(chart, title) {
+    const a = document.createElement('a');
+    a.href = chart.toBase64Image('image/png', 1);
+    a.download = (title || 'chart').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '.png';
+    a.click();
+}
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chart]');
+    if (!b) return;
+    const card = b.closest('.chart-card');
+    if (b.dataset.chart === 'table') {
+        const t = card.querySelector('.chart-table');
+        t.classList.toggle('hidden');
+        b.classList.toggle('on', !t.classList.contains('hidden'));
+    } else if (b.dataset.chart === 'png' && card._chart) downloadChart(card._chart, card._spec.title);
+    else if (b.dataset.chart === 'expand') openChartModal(card._spec);
+});
+$('#chart-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'chart-modal' || e.target.closest('[data-modal="close"]')) closeChartModal();
+    else if (e.target.closest('[data-modal="png"]')) { const m = $('#chart-modal'); downloadChart(m._chart, m._spec.title); }
+});
+
+/* Paint the card colour behind charts so downloaded PNGs are readable */
+Chart.register({ id: 'bgFill', beforeDraw: (chart) => {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#151c2c';
+    ctx.fillRect(0, 0, chart.width, chart.height);
+    ctx.restore();
+} });
+
+function chartConfig(spec) {
     const countLabel = spec.count_label || 'reviews';
     const countFor = (di, i) => {
         if (!spec.counts) return null;
@@ -412,8 +569,7 @@ function buildChart(spec) {
             options: { maintainAspectRatio: false, indexAxis: spec.horizontal ? 'y' : 'x', plugins: { legend: grouped ? legend : { display: false }, tooltip },
                 scales: { x: { ticks: { font: { size: 11 }, callback: tick(22) } }, y: { ticks: { font: { size: 11 }, callback: tick(26) } } } } };
     }
-    requestAnimationFrame(() => new Chart(ctx, config));
-    return card;
+    return config;
 }
 
 /* ---------------- Sending & streaming ---------------- */
@@ -426,6 +582,25 @@ input.addEventListener('input', () => {
 input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); }
 });
+/* Jump-to-latest button */
+const box0 = $('#messages');
+box0.addEventListener('scroll', () => {
+    const away = box0.scrollHeight - box0.scrollTop - box0.clientHeight > 300;
+    $('#scroll-bottom').classList.toggle('hidden', !away);
+});
+$('#scroll-bottom').addEventListener('click', () => box0.scrollTo({ top: box0.scrollHeight, behavior: 'smooth' }));
+
+/* Keyboard shortcuts: "/" focuses the question box, Esc closes overlays */
+document.addEventListener('keydown', (e) => {
+    const typing = e.target.closest('input, textarea, select, [contenteditable]');
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape') {
+        if (!$('#chart-modal').classList.contains('hidden')) closeChartModal();
+        else if (!$('#drawer').classList.contains('hidden')) openDrawer(false);
+        hideCitePop();
+    }
+});
+
 function updateSendButton() {
     const btn = $('#send-btn');
     if (state.streaming) {
@@ -458,15 +633,29 @@ document.addEventListener('click', (e) => {
     sendMessage(s.querySelector('span').textContent, s.dataset.agent);
 });
 
+function progressHtml(meta, secs) {
+    const step = (state, label, detail = '') => `<li class="${state}"><span class="step-icon">${state === 'done'
+        ? '<i class="fa-solid fa-check"></i>' : state === 'active' ? '<i class="fa-solid fa-circle-notch fa-spin"></i>' : ''}</span>
+        <div><div>${label}</div>${detail ? `<div class="step-detail">${detail}</div>` : ''}</div></li>`;
+    if (!meta) {
+        return `<ol class="progress-steps">${step('active', 'Retrieving evidence and running the agents',
+            'Searching the knowledge graph and vector index, computing the analyses')}${step('todo', 'Writing the answer')}</ol>`;
+    }
+    const n = (meta.sources || []).length, c = (meta.charts || []).length;
+    const detail = `${n} evidence snippet${n === 1 ? '' : 's'} · ${escapeHtml((meta.agents || []).join(', '))} · ${c} chart${c === 1 ? '' : 's'} · ${secs}s`;
+    return `<ol class="progress-steps">${step('done', 'Retrieved evidence and ran the agents', detail)}${step('active', meta.llm ? 'Writing the answer with Gemini' : 'Writing the analytical report')}</ol>`;
+}
+
 async function sendMessage(text, agent) {
     if (!state.chatId) {
         const chat = await api('/api/chats', { method: 'POST' });
         state.chatId = chat.id;
     }
     addUserMessage(text, agent);
-    const el = addAssistantMessage(agent);
+    const el = addAssistantMessage(agent, text);
     const md = el.querySelector('.markdown');
-    md.innerHTML = '<div class="thinking"><i class="fa-solid fa-circle-notch fa-spin"></i> Agents are retrieving evidence and analysing your data…</div>';
+    md.innerHTML = progressHtml(null);
+    const t0 = performance.now();
     const box = $('#messages');
     box.scrollTop = box.scrollHeight;
 
@@ -498,7 +687,7 @@ async function sendMessage(text, agent) {
                 const data = JSON.parse((raw.match(/^data: (.*)$/m) || [])[1] || 'null');
                 if (event === 'meta') {
                     applyMeta(el, data);
-                    md.innerHTML = '<div class="thinking"><i class="fa-solid fa-circle-notch fa-spin"></i> Writing answer…</div>';
+                    md.innerHTML = progressHtml(data, ((performance.now() - t0) / 1000).toFixed(1));
                 } else if (event === 'token') {
                     answer += data;
                     renderAnswer(el, answer);
@@ -516,6 +705,7 @@ async function sendMessage(text, agent) {
         renderAnswer(el, answer);
     } finally {
         md.classList.remove('cursor');
+        finishMessage(el, answer);
         state.streaming = false;
         state.abort = null;
         updateSendButton();
@@ -538,6 +728,12 @@ $('#drawer-backdrop').addEventListener('click', () => openDrawer(false));
 $('#toggle-sidebar').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 
 function renderSummary(s) {
+    const stats = $('#empty-stats');
+    if (stats) {
+        stats.innerHTML = s.summary && s.state === 'ready'
+            ? `<span><b>${s.summary.reviews.toLocaleString()}</b> reviews</span><span><b>${s.summary.products.toLocaleString()}</b> products</span><span><b>${s.summary.features}</b> product features</span><span><b>${s.summary.graph.nodes.toLocaleString()}</b> graph nodes</span>`
+            : `<span><i class="fa-solid fa-circle-notch fa-spin"></i> ${escapeHtml(s.message || 'Loading…')}</span>`;
+    }
     const box = $('#kb-summary');
     if (!s.summary) { box.innerHTML = `<div>${escapeHtml(s.message)}</div>`; return; }
     const k = s.summary;

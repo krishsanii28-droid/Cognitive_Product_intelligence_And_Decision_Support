@@ -22,6 +22,7 @@
             <div class="brand-text"><strong>Cognitive</strong><span>Product Intelligence</span></div>
         </div>
         <button class="new-chat-btn" id="new-chat-btn"><i class="fa-solid fa-plus"></i> New chat</button>
+        <div class="chat-search"><i class="fa-solid fa-magnifying-glass"></i><input id="chat-search" type="search" placeholder="Search conversations" aria-label="Search conversations"></div>
         <div class="chat-list-label">Conversations</div>
         <nav class="chat-list" id="chat-list"></nav>
         <div class="sidebar-footer">
@@ -49,6 +50,7 @@
                 <div class="hero-icon"><i class="fa-solid fa-brain"></i></div>
                 <h2>What would you like to know about your products?</h2>
                 <p>Five AI agents analyse your datasets using a knowledge graph, semantic search and predictive models.</p>
+                <div class="empty-stats" id="empty-stats"></div>
                 <div class="suggestions" id="suggestions">
                     <button class="suggestion" data-agent="voice"><i class="fa-solid fa-volume-high"></i><span>What are customers' biggest complaints?</span></button>
                     <button class="suggestion" data-agent="competitor"><i class="fa-solid fa-chess"></i><span>How do we compare with competitors on price and rating?</span></button>
@@ -60,6 +62,7 @@
             </div>
         </section>
 
+        <button class="scroll-bottom hidden" id="scroll-bottom" title="Jump to the latest message"><i class="fa-solid fa-arrow-down"></i></button>
         <footer class="composer-wrap">
             <form class="composer" id="composer">
                 <textarea id="input" rows="1" placeholder="Ask about sentiment, competitors, trends, forecasts…" autocomplete="off"></textarea>
@@ -72,7 +75,8 @@
                     <button type="submit" class="send-btn" id="send-btn" aria-label="Send"><i class="fa-solid fa-arrow-up"></i></button>
                 </div>
             </form>
-            <div class="composer-hint" id="composer-hint">Answers are grounded in your loaded datasets. Check important figures.</div>
+            <div class="composer-hint"><span id="composer-hint">Answers are grounded in your loaded datasets. Check important figures.</span>
+                <span class="kbd-hints"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>/</kbd> focus · hover <span class="cite">S1</span> to see evidence</span></div>
         </footer>
     </main>
 </div>
@@ -96,6 +100,17 @@
         <button class="danger-btn" id="reset-btn"><i class="fa-solid fa-rotate-left"></i> Remove all & reload sample data</button>
     </div>
 </aside>
+
+<div class="modal hidden" id="chart-modal" role="dialog" aria-modal="true" aria-label="Enlarged chart">
+    <div class="modal-box">
+        <div class="modal-head">
+            <div><h3 class="modal-title"></h3><div class="modal-sub"></div></div>
+            <button class="icon-btn" data-modal="png" title="Download as PNG"><i class="fa-solid fa-download"></i></button>
+            <button class="icon-btn" data-modal="close" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-canvas"></div>
+    </div>
+</div>
 
 <div class="toast hidden" id="toast"></div>
 <script src="/static/js/main.js"></script>
