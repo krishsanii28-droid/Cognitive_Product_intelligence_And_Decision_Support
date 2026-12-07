@@ -1,0 +1,467 @@
+{
+ "id": "fe5986d28b5e",
+ "title": "which is the best beauty product sold and why?",
+ "created": "2026-10-13T20:48:48",
+ "updated": "2026-10-13T20:49:40",
+ "messages": [
+  {
+   "role": "user",
+   "content": "which is the best beauty product sold and why?",
+   "agent": "auto"
+  },
+  {
+   "role": "assistant",
+   "content": "Based on the available datasets and customer feedback, the specific best-selling product cannot be definitively isolated by sales volume, but several top-rated products and leading brands stand out for their exceptional customer satisfaction and product quality.\n\n### Customer Voice & Competitor Insights\n* **Top Brands by Sentiment & Market Share:** Brands like **JIMIRE** (3.83% market share proxy, 0.807 avg sentiment) and **Garage Sale Pup** (2.41% market share proxy, 0.851 avg sentiment) lead in customer reception. Top-rated individual items include the **BeautyFit BeautyBum Scrub Exfoliating Body Scrub & Polish** (5.0 rating) [S2] and **Majestic Pure Retinol Moisturizer Cream**, which customers praise for feeling \"silky & smooth\" without an oily feel [S5].\n* **Top-Rated Features:** The highest-rated and most positively reviewed product attributes center around **Skin / Face / Oil** (1,133 reviews, 4.24 average rating, 0.648 sentiment) and skincare leaders like *Sublime Beauty* (0.987 sentiment) and *Majestic Pure* [S5]. Customers also heavily praise beauty tools and cosmetics like *Tarte* eyeshadow palettes for lasting all day and vibrant colors (0.96 sentiment) [S8].\n\n### Market Trends & Forecasting\n* **Growing Categories:** Customer interest is shifting rapidly toward **Wig / Color / Hair** (review share up +4.0 pts) and **Gift / Price / Value** categories (+3.77 pts) [Market Trend Agent].\n* **Demand Projections:** Review volume is forecasted at 60.85 for 2023-04 with a downward trend continuing through mid-2023 (Prophet/XGBoost weighted backtest MAPE ~56-60%) [Forecasting Agent].\n\n### Why we think this\n* **Graph Reasoning Paths:** Customer reviews highlight exceptional experiences with specific items like *Majestic Pure Retinol 2.5% Cream* (rated 4.0, reviewed by customer AFDCRSWD5SXZ7YXKIKZ5LHUUT5NA) [S5] and *BeautyFit BeautyBum Scrub* (rated 5.0) [S2]. Furthermore, brand-to-feature relationships connect top performers like *Better Beauty Products* to high-sentiment brushing and grooming features [Graph reasoning paths].\n\n---\n\n### Prioritised Recommendations (Recommendation Agent)\n1. **Double down on 'Wig / Color / Hair' (growing interest)** \u2014 Priority: **MEDIUM** (Score: 48). *Rationale:* Share of reviews up 4.0 pts; recent sentiment is 0.662 [Market Trend Agent].\n2. **Double down on 'Gift / Price / Value' (growing interest)** \u2014 Priority: **MEDIUM** (Score: 48). *Rationale:* Share of reviews up 3.77 pts; recent sentiment is 0.618 [Market Trend Agent].\n3. **Fix customer complaints about 'Fit / Small / Bag'** \u2014 Priority: **MEDIUM** (Score: 46). *Rationale:* 795 reviews (8% of feedback) suffer from a 0.328 sentiment and 21% negative share [Customer Voice Agent].\n4. **Promote 'Skin / Face / Oil' in marketing** \u2014 Priority: **MEDIUM** (Score: 43). *Rationale:* Backed by top-performing products like Majestic Pure's moisturizer with a 0.648 sentiment across 1,133 reviews [Customer Voice Agent, S5].",
+   "agent": "auto",
+   "meta": {
+    "agents": [
+     "Customer Voice Agent",
+     "Competitor Intelligence Agent",
+     "Market Trend Agent",
+     "Forecasting Agent",
+     "Recommendation Agent"
+    ],
+    "agent_keys": [
+     "voice",
+     "competitor",
+     "trend",
+     "forecast",
+     "recommendation"
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "title": "Average sentiment by product feature",
+      "labels": [
+       "Skin / Face / Oil",
+       "Price / Expected / Cute",
+       "Hair / Shampoo / Dryer",
+       "Fit / Small / Bag",
+       "Lashes / Eye / Mask",
+       "Scent / Smell / Soap",
+       "Wig / Color / Hair",
+       "Colors / Cute / Pretty",
+       "Gift / Price / Value",
+       "Brush / Bristles / Hair",
+       "Easy / Money / Price",
+       "Hair / Clips / Head"
+      ],
+      "datasets": [
+       {
+        "label": "Avg sentiment (-1..1)",
+        "data": [
+         0.648,
+         0.408,
+         0.543,
+         0.328,
+         0.607,
+         0.628,
+         0.684,
+         0.694,
+         0.623,
+         0.574,
+         0.518,
+         0.514
+        ]
+       }
+      ],
+      "signed": true
+     },
+     {
+      "type": "bubble",
+      "title": "Competitive positioning: price vs rating (bubble = share)",
+      "datasets": [
+       {
+        "label": "PURE ORIGINAL INGREDIENTS",
+        "data": [
+         {
+          "x": 16.99,
+          "y": 4.6,
+          "r": 7.9686269665968865
+         }
+        ]
+       },
+       {
+        "label": "The Curly Co.",
+        "data": [
+         {
+          "x": 16.99,
+          "y": 4.1,
+          "r": 7.203123475609393
+         }
+        ]
+       },
+       {
+        "label": "Below The Belt",
+        "data": [
+         {
+          "x": 31.93,
+          "y": 4.4,
+          "r": 6.7658633371878665
+         }
+        ]
+       },
+       {
+        "label": "Gauge Gear",
+        "data": [
+         {
+          "x": 9.99,
+          "y": 4.8,
+          "r": 6.73313007374329
+         }
+        ]
+       },
+       {
+        "label": "Rimmel London",
+        "data": [
+         {
+          "x": 18.99,
+          "y": 4.4,
+          "r": 6.455605831561735
+         }
+        ]
+       },
+       {
+        "label": "Livon",
+        "data": [
+         {
+          "x": 9.99,
+          "y": 4.2,
+          "r": 6.343074902771996
+         }
+        ]
+       },
+       {
+        "label": "Maccibelle",
+        "data": [
+         {
+          "x": 11.99,
+          "y": 4.2,
+          "r": 6.343074902771996
+         }
+        ]
+       }
+      ],
+      "x_label": "Average price",
+      "y_label": "Average rating"
+     },
+     {
+      "type": "bar",
+      "title": "Feature momentum (change in share of reviews, pts)",
+      "horizontal": true,
+      "signed": true,
+      "labels": [
+       "Wig / Color / Hair",
+       "Gift / Price / Value",
+       "Hair / Clips / Head",
+       "Lashes / Eye / Mask",
+       "Money / Does / Waste",
+       "Skin / Face / Oil",
+       "Price / Expected / Cute"
+      ],
+      "datasets": [
+       {
+        "label": "Change (pts)",
+        "data": [
+         4.0,
+         3.77,
+         3.45,
+         3.27,
+         2.73,
+         -5.12,
+         -23.53
+        ]
+       }
+      ]
+     },
+     {
+      "type": "line",
+      "title": "Review volume (demand proxy): history and 3-month forecast",
+      "labels": [
+       "2021-04",
+       "2021-05",
+       "2021-06",
+       "2021-07",
+       "2021-08",
+       "2021-09",
+       "2021-10",
+       "2021-11",
+       "2021-12",
+       "2022-01",
+       "2022-02",
+       "2022-03",
+       "2022-04",
+       "2022-05",
+       "2022-06",
+       "2022-07",
+       "2022-08",
+       "2022-09",
+       "2022-10",
+       "2022-11",
+       "2022-12",
+       "2023-01",
+       "2023-02",
+       "2023-03",
+       "2023-04",
+       "2023-05",
+       "2023-06"
+      ],
+      "datasets": [
+       {
+        "label": "Actual",
+        "data": [
+         171.0,
+         142.0,
+         127.0,
+         125.0,
+         98.0,
+         111.0,
+         94.0,
+         87.0,
+         82.0,
+         80.0,
+         74.0,
+         64.0,
+         89.0,
+         64.0,
+         58.0,
+         67.0,
+         61.0,
+         72.0,
+         55.0,
+         55.0,
+         54.0,
+         47.0,
+         41.0,
+         35.0,
+         null,
+         null,
+         null
+        ]
+       },
+       {
+        "label": "Forecast (ensemble)",
+        "dashed": true,
+        "data": [
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         35.0,
+         60.854,
+         23.1188,
+         15.4952
+        ]
+       },
+       {
+        "label": "Prophet 80% band (upper)",
+        "band": true,
+        "data": [
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         108.9052,
+         40.6871,
+         31.0287
+        ]
+       },
+       {
+        "label": "Prophet 80% band (lower)",
+        "band": true,
+        "data": [
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         null,
+         73.3698,
+         3.1652,
+         -7.4257
+        ]
+       }
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "ref": "S1",
+      "kind": "review",
+      "text": "Awesome!!. Awesome!! I have had nothing but Amazing experiences with bona fide beauty. The products are exceptional, innovative and beyond compare. They continue to amaze me!",
+      "score": 0.642,
+      "meta": {
+       "rating": 5.0,
+       "sentiment": 0.95,
+       "feature": "Gift / Price / Value",
+       "customer": "AEWO2MMD7RUZ5HZ6CLTTCYKABAGQ",
+       "brand": "Supportiback",
+       "date": "2018-01-31"
+      }
+     },
+     {
+      "ref": "S2",
+      "kind": "product",
+      "text": "BeautyFit BeautyBum Scrub Exfoliating Body Scrub & Polish (Caribbean Coconut - 8 oz Tube) | BeautyFit | All Beauty",
+      "score": 0.631,
+      "meta": {
+       "brand": "BeautyFit",
+       "rating": 5.0
+      }
+     },
+     {
+      "ref": "S3",
+      "kind": "product",
+      "text": "Love Beauty and Planet Tea Tree Oil & Vetiver Radical Refresher Conditioner 400 mL | Love Beauty And Planet | All Beauty",
+      "score": 0.629,
+      "meta": {
+       "brand": "Love Beauty And Planet",
+       "rating": 4.2
+      }
+     },
+     {
+      "ref": "S4",
+      "kind": "review",
+      "text": "Buy it from your local Beauty Supply store, the shipping is not worth it. Buy it from your local Beauty Supply store, the shipping on here is not worth it. I found mine at the local \"Sally beauty supply store\". The product itself is satisfactory. I only gave it 4 stars because the $10 shipping is ridiculous",
+      "score": 0.629,
+      "meta": {
+       "rating": 4.0,
+       "sentiment": 0.88,
+       "feature": "Gift / Price / Value",
+       "customer": "AG2CXFQGLLXE2OFKEODEBORS6MWQ",
+       "brand": "Hairdresser",
+       "date": "2011-01-21"
+      }
+     },
+     {
+      "ref": "S5",
+      "kind": "review",
+      "text": "Majestic Pure is one of my favorite brands. They offer a money back guarantee & .... Majestic Pure is one of my favorite brands. They offer a money back guarantee & offer quality products. This Retinol Moisturizer Cream is another winner. You just need a bit & it feels so silky & smooth & so does your skin. There is no oily, greasy feel & didn't cause me any burning or redness. It was refreshing & the added moisturizer kept the Retinol from drying out my skin. I did receive this cream at a reduced cost for an honest opinion. Thank You!",
+      "score": 0.627,
+      "meta": {
+       "rating": 5.0,
+       "sentiment": 0.95,
+       "feature": "Skin / Face / Oil",
+       "customer": "AFDCRSWD5SXZ7YXKIKZ5LHUUT5NA",
+       "brand": "MAJESTIC PURE",
+       "date": "2015-08-23"
+      }
+     },
+     {
+      "ref": "S6",
+      "kind": "product",
+      "text": "Benefit Cosmetics Blush # GALifornia - golden pink | Benefit | All Beauty",
+      "score": 0.626,
+      "meta": {
+       "brand": "Benefit",
+       "rating": 4.6
+      }
+     },
+     {
+      "ref": "S7",
+      "kind": "product",
+      "text": "Women's Beauty Sample Box | Amazon | All Beauty | Sample box includes 10 or more items. Samples may vary. Participating brands include:, Vera Wang Embrace Eau de Toilette, Green Tea & Pear Blossom, : 0.04 oz, Clean & Clear Deep Action Oil-Free Exfoliating 60-Second Shower Cleansing Face Mask, : 1 oz, Roc Multi Correxion 5 In 1 Anti-Aging Chest, Nec...",
+      "score": 0.622,
+      "meta": {
+       "brand": "Amazon",
+       "rating": 4.0
+      }
+     },
+     {
+      "ref": "S8",
+      "kind": "review",
+      "text": "Tarte is the best. Tarte makes the best beauty products! They are all vegan this eyeshadow palette is amazing the colors are better in person than they are in the pictures and it lasts all day",
+      "score": 0.612,
+      "meta": {
+       "rating": 5.0,
+       "sentiment": 0.96,
+       "feature": "Lashes / Eye / Mask",
+       "customer": "AFBLBAVWJUFMKRGOU4BUZ6ODKSSA",
+       "brand": "Tarte",
+       "date": "2020-09-17"
+      }
+     }
+    ],
+    "paths": [
+     "Customer(AEWO2MMD7RUZ5HZ6CLTTCYKABAGQ) --[WROTE]--> Review(Awesome!!. Awesome!! I have had nothing but Amazing exper..., rating: 5.0, sentiment: 0.95) --[ABOUT]--> Product(Bona Fide Beauty Professional Emery Boards for Manicure -..., rating: 3.9) --[OFFERED_BY]--> Brand(Supportiback, avg rating: 4.44)",
+     "Product(BeautyFit BeautyBum Scrub Exfoliating Body Scrub & Polish..., rating: 5.0) --[OFFERED_BY]--> Brand(BeautyFit, avg rating: 5.0)",
+     "Product(Love Beauty and Planet Tea Tree Oil & Vetiver Radical Ref..., rating: 4.2) --[OFFERED_BY]--> Brand(Love Beauty And Planet, avg rating: 4.2)",
+     "Customer(AG2CXFQGLLXE2OFKEODEBORS6MWQ) --[WROTE]--> Review(Buy it from your local Beauty Supply store, the shipping ..., rating: 4.0, sentiment: 0.88) --[ABOUT]--> Product(Wahl Clipper Attachments #12 And #10 Guide Combs With Fla..., rating: 3.9) --[OFFERED_BY]--> Brand(Hairdresser, avg rating: 3.9)",
+     "Customer(AFDCRSWD5SXZ7YXKIKZ5LHUUT5NA) --[WROTE]--> Review(Majestic Pure is one of my favorite brands. They offer a ..., rating: 5.0, sentiment: 0.95) --[ABOUT]--> Product(Retinol 2.5% Cream From Majestic Pure for Face and Eye Ar..., rating: 4.0) --[OFFERED_BY]--> Brand(MAJESTIC PURE, avg rating: 3.85)",
+     "Brand(Better Beauty Products, avg rating: 4.15) --[RELATES_TO]--> Feature(Brush / Bristles / Hair, reviews: 549, avg sentiment: 0.57, avg rating: 4.05)",
+     "Brand(BeautyGARDE, avg rating: 4.1, avg price: 35.0) --[RELATES_TO]--> Feature(Nail / Polish / Gel, reviews: 435, avg sentiment: 0.56, avg rating: 3.87)"
+    ],
+    "entities": [
+     "Beauty",
+     "Better Beauty Products",
+     "BeautyGrace",
+     "BeautyGARDE",
+     "FIND BEAUTY",
+     "BeautyFit",
+     "BeautyFit BeautyBum Scrub Exfoliating Body Scrub & Polish (Caribbean Coconut - 8 oz Tube)",
+     "Love Beauty and Planet Tea Tree Oil & Vetiver Radical Refresher Conditioner 400 mL",
+     "Benefit Cosmetics Blush # GALifornia - golden pink",
+     "Women's Beauty Sample Box"
+    ],
+    "llm": true
+   }
+  }
+ ]
+}

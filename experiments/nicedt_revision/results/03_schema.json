@@ -1,0 +1,145 @@
+{
+  "files": 11,
+  "kind_correct": "11/11",
+  "roles_correct": "55/57",
+  "roles_correct_amazon": "14/14",
+  "roles_correct_synthetic": "41/43",
+  "errors": [
+    {
+      "file": "subscribers.csv",
+      "item": "role:category",
+      "expected": "plan",
+      "detected": "",
+      "result": "missed"
+    },
+    {
+      "file": "sample_data/competitors.json",
+      "item": "role:title",
+      "expected": "product",
+      "detected": "",
+      "result": "missed"
+    }
+  ],
+  "extra_roles_to_review": [
+    {
+      "file": "sample_data/competitors.json",
+      "item": "role:product",
+      "expected": "(none)",
+      "detected": "product",
+      "result": "extra (check)"
+    }
+  ],
+  "detected": {
+    "meta_All_Beauty.jsonl": {
+      "kind": "products",
+      "roles": {
+        "rating_count": "rating_number",
+        "brand": "store",
+        "title": "title",
+        "rating": "average_rating",
+        "text": "description",
+        "price": "price",
+        "category": "main_category",
+        "product": "parent_asin"
+      }
+    },
+    "All_Beauty.jsonl 2": {
+      "kind": "reviews",
+      "roles": {
+        "date": "timestamp",
+        "text": "text",
+        "product": "asin",
+        "customer": "user_id",
+        "title": "title",
+        "rating": "rating"
+      }
+    },
+    "catalogue.json": {
+      "kind": "products",
+      "roles": {
+        "rating_count": "num_ratings",
+        "product": "item_code",
+        "brand": "company",
+        "title": "product_name",
+        "rating": "avg_stars",
+        "price": "list_price"
+      }
+    },
+    "feedback.jsonl": {
+      "kind": "reviews",
+      "roles": {
+        "product": "item_code",
+        "customer": "reviewer",
+        "date": "posted_at",
+        "text": "review_body",
+        "rating": "stars_given"
+      }
+    },
+    "monthly_sales.csv": {
+      "kind": "sales",
+      "roles": {
+        "date": "period",
+        "units": "units",
+        "revenue": "net_revenue"
+      }
+    },
+    "subscribers.csv": {
+      "kind": "customers",
+      "roles": {
+        "customer": "customer_id",
+        "price": "monthly_charges",
+        "churn": "churned"
+      }
+    },
+    "market_trends.json": {
+      "kind": "trends",
+      "roles": {
+        "trend": "keyword",
+        "impact": "impact",
+        "volume": "search_volume"
+      }
+    },
+    "sample_data/competitors.json": {
+      "kind": "products",
+      "roles": {
+        "brand": "competitor",
+        "rating": "rating",
+        "product": "product",
+        "price": "price",
+        "category": "main_feature",
+        "market_share": "market_share"
+      }
+    },
+    "sample_data/reviews.json": {
+      "kind": "reviews",
+      "roles": {
+        "date": "date",
+        "text": "text",
+        "category": "feature",
+        "rating": "rating",
+        "customer": "customer",
+        "sentiment": "sentiment"
+      }
+    },
+    "sample_data/sales.json": {
+      "kind": "sales",
+      "roles": {
+        "date": "month",
+        "units": "units_sold",
+        "revenue": "revenue",
+        "active_customers": "active_customers",
+        "churn": "churn_rate"
+      }
+    },
+    "sample_data/trends.json": {
+      "kind": "trends",
+      "roles": {
+        "date": "date",
+        "trend": "trend",
+        "volume": "volume",
+        "impact": "impact",
+        "keywords": "keywords"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "Review volume (demand proxy)": {
+    "months": 36,
+    "from": "2020-04",
+    "to": "2023-03",
+    "test": "2023-01..2023-03",
+    "MAPE_pct": {
+      "Linear": 4.0,
+      "Prophet": 60.6,
+      "XGBoost": 56.5,
+      "Ensemble": 16.7
+    },
+    "MAE": {
+      "Linear": 1.7267,
+      "Prophet": 22.9065,
+      "XGBoost": 22.1473,
+      "Ensemble": 6.1223
+    },
+    "weights": {
+      "Prophet": 0.59,
+      "XGBoost": 0.41
+    }
+  },
+  "Average sentiment": {
+    "months": 36,
+    "from": "2020-04",
+    "to": "2023-03",
+    "test": "2023-01..2023-03",
+    "MAPE_pct": {
+      "Linear": 25.6,
+      "Prophet": 39.4,
+      "XGBoost": 17.5,
+      "Ensemble": 24.2
+    },
+    "MAE": {
+      "Linear": 0.0974,
+      "Prophet": 0.1747,
+      "XGBoost": 0.0654,
+      "Ensemble": 0.0967
+    },
+    "weights": {
+      "Prophet": 0.43,
+      "XGBoost": 0.57
+    }
+  }
+}

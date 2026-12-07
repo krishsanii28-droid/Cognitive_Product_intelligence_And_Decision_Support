@@ -1,0 +1,17 @@
+{
+  "paths_checked": 95,
+  "questions": 20,
+  "paths_also_returned_to_user": 95,
+  "relation_patterns": {
+    "WROTE>ABOUT>OFFERED_BY": 81,
+    "OFFERED_BY": 11,
+    "WROTE>ABOUT": 3
+  },
+  "structural_ok": "95/95",
+  "data_ok": "95/95",
+  "judge_model": null,
+  "judge_sample_size": 30,
+  "judge_product_consistent": "0/0",
+  "judge_feature_consistent": "0/0",
+  "judge_relevant_to_question": "0/0"
+}

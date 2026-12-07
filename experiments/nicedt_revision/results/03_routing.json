@@ -1,0 +1,148 @@
+{
+  "single_questions": 40,
+  "multi_questions": 10,
+  "single_top1": "25/40",
+  "single_included": "29/40",
+  "multi_all_expected_routed": "9/10",
+  "fallback_to_all_agents": 2,
+  "mean_agents_routed": 1.74,
+  "per_agent_single": {
+    "competitor": {
+      "n": 8,
+      "top1": 7,
+      "included": 7
+    },
+    "forecast": {
+      "n": 8,
+      "top1": 2,
+      "included": 5
+    },
+    "recommendation": {
+      "n": 8,
+      "top1": 5,
+      "included": 6
+    },
+    "trend": {
+      "n": 8,
+      "top1": 3,
+      "included": 3
+    },
+    "voice": {
+      "n": 8,
+      "top1": 8,
+      "included": 8
+    }
+  },
+  "misroutes": [
+    {
+      "id": "C8",
+      "question": "Where do we stand relative to other sellers on value for money?",
+      "expected": "competitor",
+      "routed": "voice+competitor+trend+forecast+recommendation",
+      "fallback": true
+    },
+    {
+      "id": "T1",
+      "question": "Which topics are becoming more common in recent reviews?",
+      "expected": "trend",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "T3",
+      "question": "Has interest in certain product features declined over the past year?",
+      "expected": "trend",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "T4",
+      "question": "Which features are getting more attention lately?",
+      "expected": "trend",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "T5",
+      "question": "Are any new themes showing up in customer comments?",
+      "expected": "trend",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "T6",
+      "question": "How has the mix of review topics shifted over time?",
+      "expected": "trend",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "F4",
+      "question": "Which customers are at risk of leaving?",
+      "expected": "forecast",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "F6",
+      "question": "Will average ratings go up or down in the coming months?",
+      "expected": "forecast",
+      "routed": "voice+competitor+trend+forecast+recommendation",
+      "fallback": true
+    },
+    {
+      "id": "F7",
+      "question": "Estimate review volume for January.",
+      "expected": "forecast",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "R3",
+      "question": "How can we reduce negative reviews?",
+      "expected": "recommendation",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "R5",
+      "question": "What steps would win back unhappy customers?",
+      "expected": "recommendation",
+      "routed": "voice",
+      "fallback": false
+    },
+    {
+      "id": "M10",
+      "question": "Will our market share keep growing compared with competitors?",
+      "expected": "competitor+forecast",
+      "routed": "competitor+trend+recommendation",
+      "fallback": false
+    }
+  ],
+  "top1_errors_included_elsewhere": [
+    {
+      "id": "F1",
+      "question": "How many reviews should we expect next month?",
+      "expected": "forecast",
+      "routed": "voice+forecast+recommendation"
+    },
+    {
+      "id": "F2",
+      "question": "Predict average sentiment for the coming quarter.",
+      "expected": "forecast",
+      "routed": "voice+forecast+recommendation"
+    },
+    {
+      "id": "F3",
+      "question": "What will demand look like over the next three months?",
+      "expected": "forecast",
+      "routed": "voice+forecast+recommendation"
+    },
+    {
+      "id": "R6",
+      "question": "Draft a plan to improve how customers perceive product quality.",
+      "expected": "recommendation",
+      "routed": "voice+recommendation"
+    }
+  ]
+}

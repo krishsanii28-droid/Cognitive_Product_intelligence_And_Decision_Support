@@ -1,0 +1,51 @@
+id,type,question,expected,routed,scores,fallback,top1,included,multi_all
+V1,single,What do customers dislike about these moisturisers?,voice,voice,"{""voice"": 3, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V2,single,Which product aspects get the most negative feedback?,voice,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V3,single,How do buyers feel about the scent of these products?,voice,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V4,single,Summarise the main reasons behind one-star reviews.,voice,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V5,single,Are people happy with the packaging?,voice,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V6,single,What do reviewers praise most often?,voice,voice,"{""voice"": 2, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V7,single,Is overall customer sentiment positive or negative?,voice,voice,"{""voice"": 2, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+V8,single,What problems do people mention with hair tools?,voice,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C1,single,How does our brand stack up against rival brands?,competitor,competitor,"{""voice"": 0, ""competitor"": 2, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C2,single,Which brands have the best average rating?,competitor,competitor,"{""voice"": 0, ""competitor"": 1, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C3,single,Are our products priced higher than similar products from other brands?,competitor,competitor,"{""voice"": 0, ""competitor"": 2, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C4,single,Who are our main competitors in skincare?,competitor,competitor,"{""voice"": 0, ""competitor"": 2, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C5,single,Which brand leads this category?,competitor,competitor,"{""voice"": 0, ""competitor"": 1, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C6,single,Compare the top two brands on customer ratings.,competitor,competitor+voice+recommendation,"{""voice"": 1, ""competitor"": 2, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C7,single,Which competitor is cheapest for similar products?,competitor,competitor,"{""voice"": 0, ""competitor"": 2, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+C8,single,Where do we stand relative to other sellers on value for money?,competitor,voice+competitor+trend+forecast+recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",True,False,False,
+T1,single,Which topics are becoming more common in recent reviews?,trend,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+T2,single,What is gaining popularity among beauty shoppers?,trend,trend,"{""voice"": 0, ""competitor"": 0, ""trend"": 1, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+T3,single,Has interest in certain product features declined over the past year?,trend,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+T4,single,Which features are getting more attention lately?,trend,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+T5,single,Are any new themes showing up in customer comments?,trend,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+T6,single,How has the mix of review topics shifted over time?,trend,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+T7,single,What is hot right now in the beauty market?,trend,trend,"{""voice"": 0, ""competitor"": 0, ""trend"": 1, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+T8,single,Which product categories are losing momentum?,trend,trend,"{""voice"": 0, ""competitor"": 0, ""trend"": 1, ""forecast"": 0, ""recommendation"": 0}",False,True,True,
+F1,single,How many reviews should we expect next month?,forecast,voice+forecast+recommendation,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 1, ""recommendation"": 1}",False,False,True,
+F2,single,Predict average sentiment for the coming quarter.,forecast,voice+forecast+recommendation,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 1, ""recommendation"": 0}",False,False,True,
+F3,single,What will demand look like over the next three months?,forecast,voice+forecast+recommendation,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 1, ""recommendation"": 0}",False,False,True,
+F4,single,Which customers are at risk of leaving?,forecast,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+F5,single,Project sales for the next quarter.,forecast,forecast,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 2, ""recommendation"": 0}",False,True,True,
+F6,single,Will average ratings go up or down in the coming months?,forecast,voice+competitor+trend+forecast+recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",True,False,False,
+F7,single,Estimate review volume for January.,forecast,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+F8,single,What is the outlook for customer retention?,forecast,forecast+voice+recommendation,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 2, ""recommendation"": 0}",False,True,True,
+R1,single,What should the product team focus on next?,recommendation,recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,True,True,
+R2,single,Give me three actions to raise our ratings.,recommendation,recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,True,True,
+R3,single,How can we reduce negative reviews?,recommendation,voice,"{""voice"": 1, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+R4,single,Which improvements would have the biggest impact?,recommendation,recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,True,True,
+R5,single,What steps would win back unhappy customers?,recommendation,voice,"{""voice"": 3, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,False,False,
+R6,single,Draft a plan to improve how customers perceive product quality.,recommendation,voice+recommendation,"{""voice"": 2, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 2}",False,False,True,
+R7,single,What should we change in our packaging approach?,recommendation,recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,True,True,
+R8,single,Where should we invest to grow next year?,recommendation,recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,True,True,
+M1,multi,Customers complain about packaging; how do we compare with competitors on it?,voice+competitor,competitor+voice+recommendation,"{""voice"": 2, ""competitor"": 3, ""trend"": 0, ""forecast"": 0, ""recommendation"": 0}",False,,,True
+M2,multi,Which trending features should we prioritise?,trend+recommendation,recommendation+voice+trend,"{""voice"": 1, ""competitor"": 0, ""trend"": 1, ""forecast"": 0, ""recommendation"": 2}",False,,,True
+M3,multi,Forecast demand and recommend how much stock to plan.,forecast+recommendation,forecast+recommendation,"{""voice"": 0, ""competitor"": 0, ""trend"": 0, ""forecast"": 2, ""recommendation"": 2}",False,,,True
+M4,multi,How do our ratings compare to rival brands and what should we do about it?,competitor+recommendation,competitor+recommendation,"{""voice"": 0, ""competitor"": 3, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,,,True
+M5,multi,Is negative sentiment rising over time?,voice+trend,voice+trend+recommendation,"{""voice"": 1, ""competitor"": 0, ""trend"": 1, ""forecast"": 0, ""recommendation"": 0}",False,,,True
+M6,multi,Which brands are gaining popularity?,competitor+trend,competitor+trend+recommendation,"{""voice"": 0, ""competitor"": 1, ""trend"": 1, ""forecast"": 0, ""recommendation"": 0}",False,,,True
+M7,multi,"Given what customers say, what will sentiment look like next quarter?",voice+forecast,voice+forecast+recommendation,"{""voice"": 3, ""competitor"": 0, ""trend"": 0, ""forecast"": 1, ""recommendation"": 0}",False,,,True
+M8,multi,"Summarise customer feedback, competitor position and market trends, and suggest next steps.",voice+competitor+trend+recommendation,competitor+voice+trend+recommendation,"{""voice"": 2, ""competitor"": 3, ""trend"": 2, ""forecast"": 0, ""recommendation"": 2}",False,,,True
+M9,multi,Which features are customers unhappy with and how should we fix them?,voice+recommendation,voice+recommendation,"{""voice"": 4, ""competitor"": 0, ""trend"": 0, ""forecast"": 0, ""recommendation"": 1}",False,,,True
+M10,multi,Will our market share keep growing compared with competitors?,competitor+forecast,competitor+trend+recommendation,"{""voice"": 0, ""competitor"": 4, ""trend"": 2, ""forecast"": 0, ""recommendation"": 0}",False,,,False

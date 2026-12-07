@@ -1,0 +1,55 @@
+{
+  "_note": "Expected dataset kind and column roles, written from the column names and contents. A list means any of the columns is acceptable. Columns with no business role (e.g. images, helpful_vote, id) are not listed; if the detector assigns them a role it is reported as 'extra (check)'. Authors should review before reporting.",
+  "All_Beauty.jsonl 2": {
+    "kind": "reviews",
+    "roles": {"text": "text", "title": "title", "rating": "rating", "date": "timestamp", "customer": "user_id",
+              "product": ["asin", "parent_asin"]}
+  },
+  "meta_All_Beauty.jsonl": {
+    "kind": "products",
+    "roles": {"product": "parent_asin", "title": "title", "brand": "store", "price": "price",
+              "rating": "average_rating", "rating_count": "rating_number", "category": ["main_category", "categories"],
+              "text": ["description", "features"]}
+  },
+  "catalogue.json": {
+    "kind": "products",
+    "roles": {"product": "item_code", "title": "product_name", "brand": "company", "price": "list_price",
+              "rating": "avg_stars", "rating_count": "num_ratings"}
+  },
+  "feedback.jsonl": {
+    "kind": "reviews",
+    "roles": {"text": "review_body", "rating": "stars_given", "customer": "reviewer", "product": "item_code",
+              "date": "posted_at"}
+  },
+  "monthly_sales.csv": {
+    "kind": "sales",
+    "roles": {"date": "period", "revenue": "net_revenue", "units": "units"}
+  },
+  "subscribers.csv": {
+    "kind": "customers",
+    "roles": {"customer": "customer_id", "churn": "churned", "price": "monthly_charges", "category": "plan"}
+  },
+  "market_trends.json": {
+    "kind": "trends",
+    "roles": {"trend": "keyword", "volume": "search_volume", "impact": "impact"}
+  },
+  "sample_data/competitors.json": {
+    "kind": "products",
+    "roles": {"brand": "competitor", "title": "product", "price": "price", "category": "main_feature",
+              "rating": "rating", "market_share": "market_share"}
+  },
+  "sample_data/reviews.json": {
+    "kind": "reviews",
+    "roles": {"customer": "customer", "category": "feature", "rating": "rating", "text": "text",
+              "sentiment": "sentiment", "date": "date"}
+  },
+  "sample_data/sales.json": {
+    "kind": "sales",
+    "roles": {"date": "month", "revenue": "revenue", "units": "units_sold", "active_customers": "active_customers",
+              "churn": "churn_rate"}
+  },
+  "sample_data/trends.json": {
+    "kind": "trends",
+    "roles": {"trend": "trend", "date": "date", "keywords": "keywords", "volume": "volume", "impact": "impact"}
+  }
+}

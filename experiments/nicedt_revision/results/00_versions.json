@@ -1,0 +1,40 @@
+{
+  "python": "3.11.0",
+  "os": "Microsoft Windows 11 Home Single Language",
+  "cpu": "Intel(R) Core(TM) 5 120U",
+  "ram_gb": "15.7",
+  "packages": {
+    "networkx": "3.6.1",
+    "faiss-cpu": "1.15.1",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.18.0",
+    "torch": "2.14.1+cpu",
+    "vaderSentiment": "3.3.2",
+    "prophet": "1.5.0",
+    "cmdstanpy": "1.3.0",
+    "xgboost": "3.2.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.4.6",
+    "Flask": "3.1.3",
+    "google-genai": "2.28.0"
+  },
+  "llm": {
+    "provider": "Google Gemini API (google-genai SDK)",
+    "model": "gemini-3.5-flash-lite",
+    "answer_temperature": 0.3,
+    "source": "llm.py GeminiLLM.stream default; model from .env GEMINI_MODEL"
+  },
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dim": 384,
+  "embed_max_tokens": 128,
+  "max_rows_per_file": 10000,
+  "forecast_horizon_months": 3,
+  "random_seeds": {
+    "reservoir_sampling": 42,
+    "kmeans": 42,
+    "xgboost": 42,
+    "churn_train_test_split": 42,
+    "synthetic_test_data": 7
+  }
+}

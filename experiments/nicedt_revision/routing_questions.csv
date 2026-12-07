@@ -1,0 +1,51 @@
+id,type,expected,question
+V1,single,voice,What do customers dislike about these moisturisers?
+V2,single,voice,Which product aspects get the most negative feedback?
+V3,single,voice,How do buyers feel about the scent of these products?
+V4,single,voice,Summarise the main reasons behind one-star reviews.
+V5,single,voice,Are people happy with the packaging?
+V6,single,voice,What do reviewers praise most often?
+V7,single,voice,Is overall customer sentiment positive or negative?
+V8,single,voice,What problems do people mention with hair tools?
+C1,single,competitor,How does our brand stack up against rival brands?
+C2,single,competitor,Which brands have the best average rating?
+C3,single,competitor,Are our products priced higher than similar products from other brands?
+C4,single,competitor,Who are our main competitors in skincare?
+C5,single,competitor,Which brand leads this category?
+C6,single,competitor,Compare the top two brands on customer ratings.
+C7,single,competitor,Which competitor is cheapest for similar products?
+C8,single,competitor,Where do we stand relative to other sellers on value for money?
+T1,single,trend,Which topics are becoming more common in recent reviews?
+T2,single,trend,What is gaining popularity among beauty shoppers?
+T3,single,trend,Has interest in certain product features declined over the past year?
+T4,single,trend,Which features are getting more attention lately?
+T5,single,trend,Are any new themes showing up in customer comments?
+T6,single,trend,How has the mix of review topics shifted over time?
+T7,single,trend,What is hot right now in the beauty market?
+T8,single,trend,Which product categories are losing momentum?
+F1,single,forecast,How many reviews should we expect next month?
+F2,single,forecast,Predict average sentiment for the coming quarter.
+F3,single,forecast,What will demand look like over the next three months?
+F4,single,forecast,Which customers are at risk of leaving?
+F5,single,forecast,Project sales for the next quarter.
+F6,single,forecast,Will average ratings go up or down in the coming months?
+F7,single,forecast,Estimate review volume for January.
+F8,single,forecast,What is the outlook for customer retention?
+R1,single,recommendation,What should the product team focus on next?
+R2,single,recommendation,Give me three actions to raise our ratings.
+R3,single,recommendation,How can we reduce negative reviews?
+R4,single,recommendation,Which improvements would have the biggest impact?
+R5,single,recommendation,What steps would win back unhappy customers?
+R6,single,recommendation,Draft a plan to improve how customers perceive product quality.
+R7,single,recommendation,What should we change in our packaging approach?
+R8,single,recommendation,Where should we invest to grow next year?
+M1,multi,voice+competitor,Customers complain about packaging; how do we compare with competitors on it?
+M2,multi,trend+recommendation,Which trending features should we prioritise?
+M3,multi,forecast+recommendation,Forecast demand and recommend how much stock to plan.
+M4,multi,competitor+recommendation,How do our ratings compare to rival brands and what should we do about it?
+M5,multi,voice+trend,Is negative sentiment rising over time?
+M6,multi,competitor+trend,Which brands are gaining popularity?
+M7,multi,voice+forecast,"Given what customers say, what will sentiment look like next quarter?"
+M8,multi,voice+competitor+trend+recommendation,"Summarise customer feedback, competitor position and market trends, and suggest next steps."
+M9,multi,voice+recommendation,Which features are customers unhappy with and how should we fix them?
+M10,multi,competitor+forecast,Will our market share keep growing compared with competitors?

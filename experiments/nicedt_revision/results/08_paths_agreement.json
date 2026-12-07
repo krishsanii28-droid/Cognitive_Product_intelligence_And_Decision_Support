@@ -1,0 +1,23 @@
+{
+  "n": 30,
+  "author1_valid": 16,
+  "author2_valid": 17,
+  "agree": 19,
+  "pct_agree": 63.3,
+  "cohen_kappa": 0.26,
+  "both_valid": 11,
+  "both_invalid": 8,
+  "disagree_ids": [
+    "P001",
+    "P031",
+    "P041",
+    "P045",
+    "P048",
+    "P050",
+    "P056",
+    "P067",
+    "P068",
+    "P069",
+    "P080"
+  ]
+}

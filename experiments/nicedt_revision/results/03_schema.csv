@@ -1,0 +1,70 @@
+file,item,expected,detected,result
+All_Beauty.jsonl 2,kind,reviews,reviews,correct
+All_Beauty.jsonl 2,role:text,text,text,correct
+All_Beauty.jsonl 2,role:title,title,title,correct
+All_Beauty.jsonl 2,role:rating,rating,rating,correct
+All_Beauty.jsonl 2,role:date,timestamp,timestamp,correct
+All_Beauty.jsonl 2,role:customer,user_id,user_id,correct
+All_Beauty.jsonl 2,role:product,asin|parent_asin,asin,correct
+meta_All_Beauty.jsonl,kind,products,products,correct
+meta_All_Beauty.jsonl,role:product,parent_asin,parent_asin,correct
+meta_All_Beauty.jsonl,role:title,title,title,correct
+meta_All_Beauty.jsonl,role:brand,store,store,correct
+meta_All_Beauty.jsonl,role:price,price,price,correct
+meta_All_Beauty.jsonl,role:rating,average_rating,average_rating,correct
+meta_All_Beauty.jsonl,role:rating_count,rating_number,rating_number,correct
+meta_All_Beauty.jsonl,role:category,main_category|categories,main_category,correct
+meta_All_Beauty.jsonl,role:text,description|features,description,correct
+catalogue.json,kind,products,products,correct
+catalogue.json,role:product,item_code,item_code,correct
+catalogue.json,role:title,product_name,product_name,correct
+catalogue.json,role:brand,company,company,correct
+catalogue.json,role:price,list_price,list_price,correct
+catalogue.json,role:rating,avg_stars,avg_stars,correct
+catalogue.json,role:rating_count,num_ratings,num_ratings,correct
+feedback.jsonl,kind,reviews,reviews,correct
+feedback.jsonl,role:text,review_body,review_body,correct
+feedback.jsonl,role:rating,stars_given,stars_given,correct
+feedback.jsonl,role:customer,reviewer,reviewer,correct
+feedback.jsonl,role:product,item_code,item_code,correct
+feedback.jsonl,role:date,posted_at,posted_at,correct
+monthly_sales.csv,kind,sales,sales,correct
+monthly_sales.csv,role:date,period,period,correct
+monthly_sales.csv,role:revenue,net_revenue,net_revenue,correct
+monthly_sales.csv,role:units,units,units,correct
+subscribers.csv,kind,customers,customers,correct
+subscribers.csv,role:customer,customer_id,customer_id,correct
+subscribers.csv,role:churn,churned,churned,correct
+subscribers.csv,role:price,monthly_charges,monthly_charges,correct
+subscribers.csv,role:category,plan,,missed
+market_trends.json,kind,trends,trends,correct
+market_trends.json,role:trend,keyword,keyword,correct
+market_trends.json,role:volume,search_volume,search_volume,correct
+market_trends.json,role:impact,impact,impact,correct
+sample_data/competitors.json,kind,products,products,correct
+sample_data/competitors.json,role:brand,competitor,competitor,correct
+sample_data/competitors.json,role:title,product,,missed
+sample_data/competitors.json,role:price,price,price,correct
+sample_data/competitors.json,role:category,main_feature,main_feature,correct
+sample_data/competitors.json,role:rating,rating,rating,correct
+sample_data/competitors.json,role:market_share,market_share,market_share,correct
+sample_data/competitors.json,role:product,(none),product,extra (check)
+sample_data/reviews.json,kind,reviews,reviews,correct
+sample_data/reviews.json,role:customer,customer,customer,correct
+sample_data/reviews.json,role:category,feature,feature,correct
+sample_data/reviews.json,role:rating,rating,rating,correct
+sample_data/reviews.json,role:text,text,text,correct
+sample_data/reviews.json,role:sentiment,sentiment,sentiment,correct
+sample_data/reviews.json,role:date,date,date,correct
+sample_data/sales.json,kind,sales,sales,correct
+sample_data/sales.json,role:date,month,month,correct
+sample_data/sales.json,role:revenue,revenue,revenue,correct
+sample_data/sales.json,role:units,units_sold,units_sold,correct
+sample_data/sales.json,role:active_customers,active_customers,active_customers,correct
+sample_data/sales.json,role:churn,churn_rate,churn_rate,correct
+sample_data/trends.json,kind,trends,trends,correct
+sample_data/trends.json,role:trend,trend,trend,correct
+sample_data/trends.json,role:date,date,date,correct
+sample_data/trends.json,role:keywords,keywords,keywords,correct
+sample_data/trends.json,role:volume,volume,volume,correct
+sample_data/trends.json,role:impact,impact,impact,correct

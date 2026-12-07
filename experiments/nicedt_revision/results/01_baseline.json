@@ -1,0 +1,268 @@
+{
+  "machine": "Windows 10 / 10.0.26200, Python 3.11.0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "kb_build_seconds": 23.25,
+  "kb": {
+    "reviews": 10000,
+    "products": 10000,
+    "features": 15,
+    "vectors": 25916,
+    "graph": {
+      "nodes": 35543,
+      "edges": 54127,
+      "by_type": {
+        "Feature": 17,
+        "Product": 10000,
+        "Brand": 5899,
+        "Review": 10000,
+        "Customer": 9627
+      }
+    },
+    "topic_source": "embedding clustering (KMeans) with c-TF-IDF labels"
+  },
+  "feature_nodes": [
+    "All Beauty",
+    "Brush / Bristles / Hair",
+    "Colors / Cute / Pretty",
+    "Easy / Money / Price",
+    "Easy / Sharp / Hands",
+    "Fit / Small / Bag",
+    "Gift / Price / Value",
+    "Hair / Clips / Head",
+    "Hair / Shampoo / Dryer",
+    "Lashes / Eye / Mask",
+    "Money / Does / Waste",
+    "Nail / Polish / Gel",
+    "Premium Beauty",
+    "Price / Expected / Cute",
+    "Scent / Smell / Soap",
+    "Skin / Face / Oil",
+    "Wig / Color / Hair"
+  ],
+  "topics": [
+    {
+      "label": "Skin / Face / Oil",
+      "reviews": 1133,
+      "avg_sentiment": 0.648,
+      "avg_rating": 4.236,
+      "neg_share": 0.104
+    },
+    {
+      "label": "Price / Expected / Cute",
+      "reviews": 1018,
+      "avg_sentiment": 0.408,
+      "avg_rating": 4.255,
+      "neg_share": 0.088
+    },
+    {
+      "label": "Hair / Shampoo / Dryer",
+      "reviews": 806,
+      "avg_sentiment": 0.543,
+      "avg_rating": 3.95,
+      "neg_share": 0.148
+    },
+    {
+      "label": "Fit / Small / Bag",
+      "reviews": 795,
+      "avg_sentiment": 0.328,
+      "avg_rating": 3.691,
+      "neg_share": 0.209
+    },
+    {
+      "label": "Lashes / Eye / Mask",
+      "reviews": 712,
+      "avg_sentiment": 0.607,
+      "avg_rating": 3.926,
+      "neg_share": 0.119
+    },
+    {
+      "label": "Scent / Smell / Soap",
+      "reviews": 694,
+      "avg_sentiment": 0.628,
+      "avg_rating": 4.166,
+      "neg_share": 0.124
+    },
+    {
+      "label": "Wig / Color / Hair",
+      "reviews": 652,
+      "avg_sentiment": 0.684,
+      "avg_rating": 4.21,
+      "neg_share": 0.092
+    },
+    {
+      "label": "Colors / Cute / Pretty",
+      "reviews": 618,
+      "avg_sentiment": 0.694,
+      "avg_rating": 4.272,
+      "neg_share": 0.086
+    },
+    {
+      "label": "Gift / Price / Value",
+      "reviews": 587,
+      "avg_sentiment": 0.623,
+      "avg_rating": 4.312,
+      "neg_share": 0.106
+    },
+    {
+      "label": "Brush / Bristles / Hair",
+      "reviews": 549,
+      "avg_sentiment": 0.574,
+      "avg_rating": 4.053,
+      "neg_share": 0.133
+    },
+    {
+      "label": "Easy / Money / Price",
+      "reviews": 532,
+      "avg_sentiment": 0.518,
+      "avg_rating": 3.895,
+      "neg_share": 0.16
+    },
+    {
+      "label": "Hair / Clips / Head",
+      "reviews": 531,
+      "avg_sentiment": 0.514,
+      "avg_rating": 3.808,
+      "neg_share": 0.153
+    },
+    {
+      "label": "Money / Does / Waste",
+      "reviews": 507,
+      "avg_sentiment": 0.519,
+      "avg_rating": 4.087,
+      "neg_share": 0.124
+    },
+    {
+      "label": "Nail / Polish / Gel",
+      "reviews": 435,
+      "avg_sentiment": 0.558,
+      "avg_rating": 3.869,
+      "neg_share": 0.159
+    },
+    {
+      "label": "Easy / Sharp / Hands",
+      "reviews": 431,
+      "avg_sentiment": 0.46,
+      "avg_rating": 3.817,
+      "neg_share": 0.186
+    }
+  ],
+  "reviews_with_brand_pct": 92.73,
+  "sentiment_validation": {
+    "polar_reviews": 9038,
+    "agreement_pct": 87.62,
+    "polar_reviews_with_text": 9038,
+    "agreement_pct_with_text": 87.62,
+    "mean_sentiment_4_5_star": 0.731,
+    "mean_sentiment_1_2_star": -0.083,
+    "pearson_r_sentiment_rating": 0.641,
+    "note": "positive = 4-5 stars, negative = 1-2 stars, VADER sign threshold 0.05"
+  },
+  "agent_seconds": {
+    "voice": {
+      "seconds": 0.06,
+      "available": true
+    },
+    "competitor": {
+      "seconds": 0.09,
+      "available": true
+    },
+    "trend": {
+      "seconds": 1.06,
+      "available": true
+    },
+    "forecast": {
+      "seconds": 3.99,
+      "available": true
+    },
+    "recommendation": {
+      "seconds": 0.0,
+      "available": true
+    }
+  },
+  "retrieval": {
+    "queries": 10,
+    "mean_ms": 370.9,
+    "max_ms": 415.7,
+    "median_ms": 377.3,
+    "mean_paths": 5.6,
+    "mean_evidence_cosine": 0.335,
+    "per_question": [
+      {
+        "q": "What are customers' biggest complaints?",
+        "ms": 404.2,
+        "snippets": 8,
+        "paths": 7,
+        "entities": 15
+      },
+      {
+        "q": "Which features do customers like most?",
+        "ms": 415.7,
+        "snippets": 8,
+        "paths": 8,
+        "entities": 15
+      },
+      {
+        "q": "How do we compare with competitors on price and rating?",
+        "ms": 354.0,
+        "snippets": 8,
+        "paths": 6,
+        "entities": 15
+      },
+      {
+        "q": "Which brand has the highest market share?",
+        "ms": 377.2,
+        "snippets": 0,
+        "paths": 3,
+        "entities": 15
+      },
+      {
+        "q": "Which product features are trending up or down?",
+        "ms": 391.4,
+        "snippets": 8,
+        "paths": 5,
+        "entities": 15
+      },
+      {
+        "q": "What new topics are emerging in reviews?",
+        "ms": 319.8,
+        "snippets": 8,
+        "paths": 7,
+        "entities": 15
+      },
+      {
+        "q": "Forecast demand for the next three months",
+        "ms": 333.8,
+        "snippets": 8,
+        "paths": 5,
+        "entities": 15
+      },
+      {
+        "q": "Which customers are likely to churn?",
+        "ms": 322.3,
+        "snippets": 8,
+        "paths": 5,
+        "entities": 15
+      },
+      {
+        "q": "What should we prioritise next quarter?",
+        "ms": 413.3,
+        "snippets": 8,
+        "paths": 5,
+        "entities": 15
+      },
+      {
+        "q": "Recommend actions to improve product ratings",
+        "ms": 377.3,
+        "snippets": 8,
+        "paths": 5,
+        "entities": 15
+      }
+    ]
+  },
+  "config": {
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+    "EMBED_MAX_TOKENS": 128,
+    "MAX_ROWS": 10000
+  }
+}

@@ -1,0 +1,49 @@
+series,window,origin,test_end,train_months,model,MAPE_pct,MAE,w_prophet,w_xgboost
+Review volume (demand proxy),1,2023-01,2023-03,33,Linear,3.96,1.7267,0.59,0.41
+Review volume (demand proxy),1,2023-01,2023-03,33,Prophet,60.59,22.9065,0.59,0.41
+Review volume (demand proxy),1,2023-01,2023-03,33,XGBoost,56.51,22.1473,0.59,0.41
+Review volume (demand proxy),1,2023-01,2023-03,33,Ensemble,16.7,6.1223,0.59,0.41
+Review volume (demand proxy),2,2022-12,2023-02,32,Linear,8.99,4.4211,0.377,0.623
+Review volume (demand proxy),2,2022-12,2023-02,32,Prophet,21.34,9.5088,0.377,0.623
+Review volume (demand proxy),2,2022-12,2023-02,32,XGBoost,44.14,19.1043,0.377,0.623
+Review volume (demand proxy),2,2022-12,2023-02,32,Ensemble,19.46,8.3185,0.377,0.623
+Review volume (demand proxy),3,2022-11,2023-01,31,Linear,10.64,5.5423,0.117,0.883
+Review volume (demand proxy),3,2022-11,2023-01,31,Prophet,15.34,7.7312,0.117,0.883
+Review volume (demand proxy),3,2022-11,2023-01,31,XGBoost,23.16,11.3275,0.117,0.883
+Review volume (demand proxy),3,2022-11,2023-01,31,Ensemble,19.55,9.585,0.117,0.883
+Review volume (demand proxy),4,2022-10,2022-12,30,Linear,7.59,4.1296,0.064,0.936
+Review volume (demand proxy),4,2022-10,2022-12,30,Prophet,17.46,9.5845,0.064,0.936
+Review volume (demand proxy),4,2022-10,2022-12,30,XGBoost,25.25,13.8117,0.064,0.936
+Review volume (demand proxy),4,2022-10,2022-12,30,Ensemble,23.23,12.7067,0.064,0.936
+Review volume (demand proxy),5,2022-09,2022-11,29,Linear,12.42,8.0223,0.778,0.222
+Review volume (demand proxy),5,2022-09,2022-11,29,Prophet,33.23,21.5608,0.778,0.222
+Review volume (demand proxy),5,2022-09,2022-11,29,XGBoost,22.24,13.0446,0.778,0.222
+Review volume (demand proxy),5,2022-09,2022-11,29,Ensemble,27.94,18.1063,0.778,0.222
+Review volume (demand proxy),6,2022-08,2022-10,28,Linear,8.47,5.8542,0.736,0.264
+Review volume (demand proxy),6,2022-08,2022-10,28,Prophet,84.88,53.4447,0.736,0.264
+Review volume (demand proxy),6,2022-08,2022-10,28,XGBoost,12.05,7.0719,0.736,0.264
+Review volume (demand proxy),6,2022-08,2022-10,28,Ensemble,60.24,38.1537,0.736,0.264
+Average sentiment,1,2023-01,2023-03,33,Linear,25.55,0.0974,0.434,0.566
+Average sentiment,1,2023-01,2023-03,33,Prophet,39.45,0.1747,0.434,0.566
+Average sentiment,1,2023-01,2023-03,33,XGBoost,17.45,0.0654,0.434,0.566
+Average sentiment,1,2023-01,2023-03,33,Ensemble,24.17,0.0967,0.434,0.566
+Average sentiment,2,2022-12,2023-02,32,Linear,11.56,0.0684,0.555,0.445
+Average sentiment,2,2022-12,2023-02,32,Prophet,33.04,0.197,0.555,0.445
+Average sentiment,2,2022-12,2023-02,32,XGBoost,18.49,0.1079,0.555,0.445
+Average sentiment,2,2022-12,2023-02,32,Ensemble,17.32,0.1026,0.555,0.445
+Average sentiment,3,2022-11,2023-01,31,Linear,19.1,0.1199,0.501,0.499
+Average sentiment,3,2022-11,2023-01,31,Prophet,32.24,0.1997,0.501,0.499
+Average sentiment,3,2022-11,2023-01,31,XGBoost,18.56,0.1156,0.501,0.499
+Average sentiment,3,2022-11,2023-01,31,Ensemble,25.41,0.1577,0.501,0.499
+Average sentiment,4,2022-10,2022-12,30,Linear,23.06,0.1462,0.266,0.734
+Average sentiment,4,2022-10,2022-12,30,Prophet,28.19,0.1769,0.266,0.734
+Average sentiment,4,2022-10,2022-12,30,XGBoost,21.5,0.1357,0.266,0.734
+Average sentiment,4,2022-10,2022-12,30,Ensemble,23.28,0.1466,0.266,0.734
+Average sentiment,5,2022-09,2022-11,29,Linear,22.41,0.1401,0.846,0.154
+Average sentiment,5,2022-09,2022-11,29,Prophet,14.13,0.0903,0.846,0.154
+Average sentiment,5,2022-09,2022-11,29,XGBoost,18.03,0.1125,0.846,0.154
+Average sentiment,5,2022-09,2022-11,29,Ensemble,14.74,0.0938,0.846,0.154
+Average sentiment,6,2022-08,2022-10,28,Linear,13.18,0.0779,0.52,0.48
+Average sentiment,6,2022-08,2022-10,28,Prophet,16.88,0.0883,0.52,0.48
+Average sentiment,6,2022-08,2022-10,28,XGBoost,15.26,0.0887,0.52,0.48
+Average sentiment,6,2022-08,2022-10,28,Ensemble,13.75,0.0769,0.52,0.48

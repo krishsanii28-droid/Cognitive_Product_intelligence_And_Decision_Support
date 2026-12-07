@@ -1,0 +1,86 @@
+{
+  "judge_model": "gemini-3.5-flash (batched A/B/C)",
+  "generator_model": "gemini-3.5-flash-lite",
+  "modes": {
+    "graph_only": {
+      "answers": 20,
+      "answers_without_evidence": 3,
+      "evidence_precision_mean": 0.216,
+      "evidence_precision_sd": 0.338,
+      "relevant_snippets_per_answer": 1.3,
+      "faithfulness_mean": 1.0,
+      "faithfulness_sd": 0.0,
+      "claims_total": 198,
+      "claims_supported_pooled": 1.0,
+      "citation_precision_pooled": 1.0,
+      "cited_claims_total": 21,
+      "paths_per_answer": 5.55,
+      "retrieval_ms_mean": 357.5,
+      "retrieval_ms_max": 402.1,
+      "answer_s_mean": 6.6,
+      "answer_s_max": 11.9
+    },
+    "hybrid": {
+      "answers": 20,
+      "answers_without_evidence": 1,
+      "evidence_precision_mean": 0.43,
+      "evidence_precision_sd": 0.473,
+      "relevant_snippets_per_answer": 3.1,
+      "faithfulness_mean": 0.974,
+      "faithfulness_sd": 0.055,
+      "claims_total": 204,
+      "claims_supported_pooled": 0.98,
+      "citation_precision_pooled": 0.87,
+      "cited_claims_total": 46,
+      "paths_per_answer": 6.0,
+      "retrieval_ms_mean": 377.6,
+      "retrieval_ms_max": 450.6,
+      "answer_s_mean": 6.4,
+      "answer_s_max": 14.7
+    },
+    "vector_only": {
+      "answers": 20,
+      "answers_without_evidence": 1,
+      "evidence_precision_mean": 0.423,
+      "evidence_precision_sd": 0.478,
+      "relevant_snippets_per_answer": 3.05,
+      "faithfulness_mean": 0.994,
+      "faithfulness_sd": 0.028,
+      "claims_total": 190,
+      "claims_supported_pooled": 0.995,
+      "citation_precision_pooled": 0.969,
+      "cited_claims_total": 32,
+      "paths_per_answer": 0.0,
+      "retrieval_ms_mean": 21.7,
+      "retrieval_ms_max": 59.3,
+      "answer_s_mean": 6.5,
+      "answer_s_max": 20.1
+    }
+  },
+  "paired": {
+    "faithfulness_hybrid_vs_vector_only": {
+      "n": 19,
+      "hybrid_higher": 0,
+      "equal": 15,
+      "lower": 4
+    },
+    "precision_hybrid_vs_vector_only": {
+      "n": 16,
+      "hybrid_higher": 1,
+      "equal": 15,
+      "lower": 0
+    },
+    "faithfulness_hybrid_vs_graph_only": {
+      "n": 19,
+      "hybrid_higher": 0,
+      "equal": 15,
+      "lower": 4
+    },
+    "precision_hybrid_vs_graph_only": {
+      "n": 16,
+      "hybrid_higher": 6,
+      "equal": 7,
+      "lower": 3
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Local working files that are not part of the release
+*.log
+RESULTS_FOR_PAPER.md
+results/05_judgements_unbatched_partial.jsonl
+results/05_human_check_claims.csv
+results/06_paths_for_annotation.csv

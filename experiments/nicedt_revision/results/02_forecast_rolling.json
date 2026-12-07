@@ -1,0 +1,88 @@
+{
+  "horizon_months": 3,
+  "note": "overlapping 3-month windows, origin moved back 1 month each time",
+  "summary": {
+    "Review volume (demand proxy)": {
+      "windows": 6,
+      "test_points_per_model": 18,
+      "origins": [
+        "2022-08",
+        "2022-09",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01"
+      ],
+      "MAPE_mean_sd": {
+        "Ensemble": [
+          27.9,
+          16.3
+        ],
+        "Linear": [
+          8.7,
+          2.9
+        ],
+        "Prophet": [
+          38.8,
+          28.1
+        ],
+        "XGBoost": [
+          30.6,
+          16.4
+        ]
+      },
+      "MAE_mean": {
+        "Ensemble": 15.4988,
+        "Linear": 4.9494,
+        "Prophet": 20.7894,
+        "XGBoost": 14.4179
+      },
+      "best_model_count": {
+        "Linear": 6
+      },
+      "ensemble_beats_prophet": 4
+    },
+    "Average sentiment": {
+      "windows": 6,
+      "test_points_per_model": 18,
+      "origins": [
+        "2022-08",
+        "2022-09",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01"
+      ],
+      "MAPE_mean_sd": {
+        "Ensemble": [
+          19.8,
+          5.1
+        ],
+        "Linear": [
+          19.1,
+          5.7
+        ],
+        "Prophet": [
+          27.3,
+          9.9
+        ],
+        "XGBoost": [
+          18.2,
+          2.0
+        ]
+      },
+      "MAE_mean": {
+        "Ensemble": 0.1124,
+        "Linear": 0.1083,
+        "Prophet": 0.1545,
+        "XGBoost": 0.1043
+      },
+      "best_model_count": {
+        "XGBoost": 3,
+        "Linear": 2,
+        "Prophet": 1
+      },
+      "ensemble_beats_prophet": 5
+    }
+  }
+}
